@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="DayMac">
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#3949D8"/>
-  <g fill="none" stroke-linecap="round">
-    <path d="M143 143 A160 160 0 0 1 369 143" stroke="#71F2D0" stroke-width="40"/>
-    <path d="M111 188 A160 160 0 1 0 401 188" stroke="white" stroke-width="40"/>
-    <path d="M182 200 L256 256 L330 200" stroke="white" stroke-width="32" stroke-linejoin="round"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#19234B"/>
+  <!-- The D spans 96–416 on both axes, leaving 80 units on each side. -->
+  <g fill="none" stroke-width="48">
+    <path d="M120 257 V144 Q120 120 144 120 H257" stroke="#FF595E"/>
+    <path d="M256 120 A136 136 0 0 1 392 256 V257" stroke="#FFD044"/>
+    <path d="M392 256 A136 136 0 0 1 256 392 H255" stroke="#31D38B"/>
+    <path d="M256 392 H144 Q120 392 120 368 V256" stroke="#459AFF"/>
   </g>
-  <circle cx="256" cy="256" r="24" fill="white"/>
-  <circle cx="256" cy="352" r="14" fill="#71F2D0"/>
+  <path d="M256 192 V256 L304 288" fill="none" stroke="#FFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="18" fill="#FFF"/>
 </svg>
