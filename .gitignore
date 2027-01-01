@@ -1,0 +1,12 @@
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+.build/
+dist/
+*.xcodeproj/
+.DS_Store

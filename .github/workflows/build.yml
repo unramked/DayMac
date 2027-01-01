@@ -1,0 +1,35 @@
+name: DayMac DMG
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['**.swift', '**.command', '**.html', '**.plist', '**.entitlements', 'project.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare project
+        run: |
+          if test -f DayApp.swift; then
+            mkdir -p App Widget Shared Config
+            cp DayApp.swift Views.swift Editor.html App/
+            cp DayWidget.swift Widget/
+            cp Schedule.swift Shared/
+            cp *.plist *.entitlements Config/
+          fi
+          command -v xcodegen || brew install xcodegen
+      - run: bash Build.command
+      - run: bash Package.command
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DayMac-macOS-universal
+          path: dist/DayMac.dmg*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

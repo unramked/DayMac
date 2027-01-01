@@ -1,0 +1,60 @@
+name: Signed DayMac release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [project.yml]
+permissions:
+  contents: read
+concurrency: daymac-release
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'unramked/DayMac'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash Release.command prepare
+      - run: bash Release.command public
+        env:
+          DAYMAC_SIGNING_KEY: ${{ secrets.DAYMAC_SIGNING_KEY }}
+      - run: |
+          test -n "$DAY_KEY" || { echo "::error::Configure DAYMAC_SIGNING_KEY"; exit 1; }
+          bash Build.command
+          bash Package.command
+          cp .build/Build/Products/Release/DayMac.app/Contents/Info.plist dist/Info.plist
+      - run: |
+          bash Release.command sign
+          cp "$RUNNER_TEMP/DaySignature" dist/DaySignature
+        env:
+          DAYMAC_SIGNING_KEY: ${{ secrets.DAYMAC_SIGNING_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-package
+          path: dist/
+          retention-days: 7
+  publish:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-package
+          path: dist
+      - run: |
+          (cd dist && shasum -a 256 -c DayMac.dmg.sha256)
+          mkdir -p .build/Build/Products/Release/DayMac.app/Contents
+          cp dist/Info.plist .build/Build/Products/Release/DayMac.app/Contents/
+          cp dist/DaySignature "$RUNNER_TEMP/"
+          export DAY_KEY="$(plutil -extract SUPublicEDKey raw dist/Info.plist)"
+          bash Release.command publish
+        env:
+          GH_TOKEN: ${{ github.token }}
