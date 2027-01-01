@@ -57,7 +57,7 @@ import Sparkle
     }
     func installMenus() {
         let main = NSMenu()
-        let app = NSMenu(title:"포켓타임")
+        let app = NSMenu(title:"DayMac")
         app.addItem(withTitle:"시간표",action:#selector(open),keyEquivalent:",").target = self
         app.addItem(withTitle:"업데이트 확인…",action:#selector(checkUpdates),keyEquivalent:"").target = self
         app.addItem(.separator())
@@ -94,7 +94,7 @@ import Sparkle
         web.uiDelegate = self
         web.navigationDelegate = self
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1248,height:800),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "포켓타임"
+        window.title = "DayMac"
         window.minSize = NSSize(width:928,height:600)
         window.isReleasedWhenClosed = false
         window.contentView = web

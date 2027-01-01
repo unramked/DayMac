@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ko</string>
 	<key>CFBundleDisplayName</key>
-	<string>포켓타임</string>
+	<string>DayMac</string>
 	<key>CFBundleIconFile</key>
 	<string>DayMac.icns</string>
 	<key>CFBundleExecutable</key>

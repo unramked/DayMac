@@ -16,7 +16,7 @@
 
 [macOS 14 이상용 DayMac 다운로드](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg) · [릴리즈 노트](https://github.com/unramked/DayMac/releases/latest)
 
-DMG를 열고 **DayMac.app**을 응용 프로그램 폴더로 옮기세요. macOS에서 앱 이름이 **포켓타임**으로 표시될 수 있습니다.
+DMG를 열고 **DayMac.app**을 응용 프로그램 폴더로 옮기세요.
 
 ### 첫 실행이 차단될 때
 

@@ -16,7 +16,7 @@ See how many minutes are left in class and where to go next, right from the macO
 
 [Download DayMac for macOS 14 or later](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg) · [Release notes](https://github.com/unramked/DayMac/releases/latest)
 
-Open the DMG and drag **DayMac.app** to Applications. The app may appear as **포켓타임** in macOS.
+Open the DMG and drag **DayMac.app** to Applications.
 
 ### If macOS blocks the first launch
 
