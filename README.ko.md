@@ -1,8 +1,39 @@
-# DayMac · macOS 14 이상
+<p align="center">
+  <a href="https://github.com/unramked/DayMac/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/unramked/DayMac?label=Release&amp;color=008bd2"></a>
+  <img alt="UI · SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-74ad17">
+  <a href="https://github.com/unramked/DayMac/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/unramked/DayMac?style=flat&amp;label=Stars&amp;color=7840dd"></a>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/Platform-macOS%2014%2B-008bd2">
+  <a href="https://github.com/unramked/DayMac/actions/workflows/build.yml"><img alt="DMG build" src="https://img.shields.io/github/actions/workflow/status/unramked/DayMac/build.yml?branch=main&amp;label=Build"></a>
+</p>
+<p align="center"><img src="assets/daymac.svg" width="152" height="152" alt="DayMac"></p>
+<h1 align="center">DayMac</h1>
+<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a></p>
 
-## 로컬 테스트
+맥 메뉴 막대에서 수업이 몇 분 남았는지, 다음 수업은 어디에서 하는지 확인하세요.
 
-Xcode가 설치된 Mac에서 압축을 풀고 프로젝트 폴더에서 실행합니다.
+## 설치
+
+[macOS 14 이상용 DayMac 다운로드](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg) · [릴리즈 노트](https://github.com/unramked/DayMac/releases/latest)
+
+DMG를 열고 **DayMac.app**을 응용 프로그램 폴더로 옮기세요. macOS에서 앱 이름이 **포켓타임**으로 표시될 수 있습니다. 아직 Apple 공증을 받지 않아 macOS가 첫 실행을 차단할 수 있습니다.
+
+1.0.2부터 GitHub 로그인 없이 업데이트할 수 있습니다. 메뉴 막대 아이콘을 우클릭하면 자동 업데이트를 켜거나 직접 업데이트를 확인할 수 있습니다.
+
+## 주간 시간표 사용법
+
+- 메뉴 막대의 원을 클릭하면 현재 수업과 남은 시간, 다음 수업의 장소를 볼 수 있습니다.
+- 일반 설정에서 화면 모서리를 선택하고 해당 위치에 마우스를 올리면 진행 상황이 표시됩니다.
+- 빈칸을 드래그해 수업을 추가하세요. 수업을 옮기거나 칸의 길이를 조절해 시간을 바꿀 수 있습니다. 여러 수업을 한꺼번에 편집하려면 **선택**을 누르세요.
+- 오늘만 과목이나 강의실이 바뀌면 수업을 우클릭해 임시 시간표를 설정하세요. 다음 주 시간표는 그대로 유지됩니다.
+
+## 문의와 개선 제안
+
+DayMac은 아직 개발 중입니다. 오류가 있거나 수정이 필요한 부분이 있다면 [GitHub Issues](https://github.com/unramked/DayMac/issues)에 문의해 주세요. macOS와 앱 버전, 문제가 발생한 과정을 함께 알려 주시면 도움이 됩니다. 공개 글에 개인정보나 인증 정보는 포함하지 마세요.
+
+<details>
+<summary>소스에서 빌드하기</summary>
+
+Xcode와 Homebrew가 설치된 Mac에서 저장소 루트로 이동해 실행하세요.
 
 ```sh
 bash Release.command prepare
@@ -10,14 +41,7 @@ bash Build.command
 open .build/Build/Products/Release/DayMac.app
 ```
 
-첫 빌드에 Sparkle 패키지를 가져올 인터넷 연결이 필요합니다. 기본 빌드는 임시 서명으로 앱과 메뉴 막대, 모서리를 테스트합니다. 별도 Apple 팀 서명이 없으면 데스크탑 위젯의 공유 저장소는 동작하지 않습니다. Xcode 프로젝트는 실행 시 생성됩니다. 폴더를 저장소 루트에 두면 수동 실행용 GitHub Actions 워크플로도 사용할 수 있습니다.
-
-## 앱 사용
-
-- 시간표에서 ‘선택’을 누르면 체크박스와 일괄 편집 도구가 나타납니다.
-- 일반에서 모서리 표시 여부와 네 모서리 중 위치를 고릅니다.
-- 메뉴 막대를 우클릭하면 로그인 시 시작과 업데이트 설정이 나타납니다.
-- 시간표는 WKWebView에 내장된 로컬 편집기입니다. SwiftUI와 AppKit이 메뉴 막대와 모서리 패널을 그립니다. 브라우저 시안의 데이터는 별개입니다.
+첫 빌드에 Sparkle 패키지를 가져올 인터넷 연결이 필요합니다. 기본 빌드는 임시 서명으로 앱과 메뉴 막대, 모서리를 테스트합니다. 별도 Apple 팀 서명이 없으면 데스크탑 위젯의 공유 저장소는 동작하지 않습니다. Xcode 프로젝트는 실행 시 생성됩니다.
 
 ## WidgetKit 서명
 
@@ -36,3 +60,5 @@ project.yml의 MARKETING_VERSION과 CURRENT_PROJECT_VERSION을 함께 올려 mai
 ## 로컬 DMG
 
 bash Build.command 실행 후 bash Package.command로 dist/DayMac.dmg를 생성합니다.
+
+</details>

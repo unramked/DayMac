@@ -1,17 +1,60 @@
-# DayMac
+<p align="center">
+  <a href="https://github.com/unramked/DayMac/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/unramked/DayMac?label=Release&amp;color=008bd2"></a>
+  <img alt="UI · SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-74ad17">
+  <a href="https://github.com/unramked/DayMac/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/unramked/DayMac?style=flat&amp;label=Stars&amp;color=7840dd"></a>
+  <img alt="macOS 14+" src="https://img.shields.io/badge/Platform-macOS%2014%2B-008bd2">
+  <a href="https://github.com/unramked/DayMac/actions/workflows/build.yml"><img alt="DMG build" src="https://img.shields.io/github/actions/workflow/status/unramked/DayMac/build.yml?branch=main&amp;label=Build"></a>
+</p>
+<p align="center"><img src="assets/daymac.svg" width="152" height="152" alt="DayMac"></p>
+<h1 align="center">DayMac</h1>
+<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a></p>
 
-DayMac은 맥 메뉴 막대와 화면 모서리에서 현재 수업이 몇 분 남았는지, 다음 수업은 어디에서 시작하는지 확인할 수 있는 시간표 앱입니다.
+See how many minutes are left in class and where to go next, right from the macOS menu bar.
 
-주간 시간표에서 드래그로 수업을 추가하거나 옮길 수 있습니다. 오늘만 수업이나 강의실이 바뀌면 임시 시간표로 변경하세요. 다음 주 시간표는 그대로 유지됩니다.
+## Install
 
-## 설치와 업데이트
+[Download DayMac for macOS 14 or later](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg) · [Release notes](https://github.com/unramked/DayMac/releases/latest)
 
-macOS 14 이상에서 [최신 DMG](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg)를 열고 앱을 응용 프로그램 폴더로 옮기세요. 아직 Apple 공증을 받지 않아 첫 실행 시 macOS 경고가 표시될 수 있습니다.
+Open the DMG and drag **DayMac.app** to Applications. The app may appear as **포켓타임** in macOS. Apple has not notarized this build, so macOS may block the first launch.
 
-1.0.2부터 GitHub 로그인 없이 업데이트를 확인할 수 있습니다. 메뉴 막대의 위젯을 우클릭하면 자동 업데이트를 켜거나 직접 업데이트를 확인할 수 있습니다.
+Starting with 1.0.2, updates work without a GitHub account. Right-click the menu bar icon to enable automatic updates or check manually.
 
-## 문의와 개선 제안
+## Plan your week
 
-DayMac은 아직 개발 중이라 완전하지 않습니다. 오류가 있거나 수정이 필요한 부분이 있다면 [GitHub Issues](https://github.com/unramked/DayMac/issues)에 문의해 주세요. 사용 중인 macOS와 앱 버전, 문제가 발생한 상황을 함께 알려 주시면 도움이 됩니다. 공개 글에 개인정보나 인증 정보는 포함하지 마세요.
+- Click the menu bar ring to see the current class, the next room and the remaining time.
+- Choose a screen corner in General, then move the pointer there to see your progress.
+- Drag across empty slots to add a class. Move or resize a class to adjust its time. Use **선택** to edit several classes together.
+- For a one-day room or subject change, right-click a class and create a temporary override. Next week's schedule stays intact.
 
-[로컬 빌드 안내](README.ko.md)
+## Feedback
+
+DayMac is still in development. If something breaks or needs improvement, [open an issue](https://github.com/unramked/DayMac/issues). Include your macOS version, DayMac version and steps to reproduce the problem. Remove personal information and credentials before posting.
+
+<details>
+<summary>Build from source</summary>
+
+On a Mac with Xcode and Homebrew, run these commands from the repository root. The first build needs internet access for XcodeGen and Sparkle.
+
+```sh
+bash Release.command prepare
+bash Build.command
+open .build/Build/Products/Release/DayMac.app
+```
+
+Run `bash Package.command` to create `dist/DayMac.dmg`. The default local build uses ad hoc signing. The menu bar and corner panel use SwiftUI and AppKit, and the timetable editor runs locally in WKWebView.
+
+### Desktop widgets
+
+Sharing a timetable with WidgetKit requires an Apple development team, unique bundle IDs and a shared App Group. Replace the placeholders and enable the same group on both targets.
+
+```sh
+DAY_TEAM=TEAMID DAY_BUNDLE=com.example.daymac DAY_GROUP=TEAMID.DayMacShared bash Build.command
+```
+
+Move the app to Applications, launch it once and search for **포켓타임** in Edit Widgets. The small widget shows the current class. The medium widget also shows the next one. macOS controls refresh timing.
+
+### Releases
+
+Increase both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` on main to trigger a signed release. Keep the signing secret in GitHub Actions Secrets.
+
+</details>
