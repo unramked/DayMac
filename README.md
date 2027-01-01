@@ -16,7 +16,15 @@ See how many minutes are left in class and where to go next, right from the macO
 
 [Download DayMac for macOS 14 or later](https://github.com/unramked/DayMac/releases/latest/download/DayMac.dmg) · [Release notes](https://github.com/unramked/DayMac/releases/latest)
 
-Open the DMG and drag **DayMac.app** to Applications. The app may appear as **포켓타임** in macOS. Apple has not notarized this build, so macOS may block the first launch.
+Open the DMG and drag **DayMac.app** to Applications. The app may appear as **포켓타임** in macOS.
+
+### If macOS blocks the first launch
+
+DayMac has no Apple Developer ID signature or Apple notarization. If Apple says it cannot check the app for malware, its safety is unverified. **If macOS reports malware, damage or a threat to your Mac, do not open the app.**
+
+Only proceed if you trust the source and have verified that the DMG matches the SHA-256 in this release. After trying to open DayMac, go to **System Settings → Privacy & Security → Open Anyway** for DayMac and confirm **Open**. macOS saves an exception for this app. [Apple’s guide](https://support.apple.com/en-us/102445)
+
+You can also build DayMac locally with Xcode for free. No paid developer membership is needed for personal testing. [Build instructions](https://github.com/unramked/DayMac/blob/main/README.md#local-build)
 
 Starting with 1.0.2, updates work without a GitHub account. Right-click the menu bar icon to enable automatic updates or check manually.
 
@@ -31,6 +39,7 @@ Starting with 1.0.2, updates work without a GitHub account. Right-click the menu
 
 DayMac is still in development. If something breaks or needs improvement, [open an issue](https://github.com/unramked/DayMac/issues). Include your macOS version, DayMac version and steps to reproduce the problem. Remove personal information and credentials before posting.
 
+<a id="local-build"></a>
 <details>
 <summary>Build from source</summary>
 
