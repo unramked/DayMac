@@ -17,6 +17,10 @@ fi
 xcodebuild "${args[@]}" build
 app="$PWD/.build/Build/Products/Release/DayMac.app"
 test -f "$app/Contents/Resources/Editor.html"
+icon="$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")"
+cmp assets/DayMac.icns "$app/Contents/Resources/$icon"
+iconutil -c iconset "$app/Contents/Resources/$icon" -o "$PWD/.build/DayMac.iconset"
+test -s .build/DayMac.iconset/icon_512x512@2x.png
 test -d "$app/Contents/PlugIns/DayWidget.appex"
 if [[ -z "${DAY_TEAM:-}" ]]; then
   /usr/bin/codesign --force --deep --sign - "$app"

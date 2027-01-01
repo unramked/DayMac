@@ -6,6 +6,8 @@
 	<string>ko</string>
 	<key>CFBundleDisplayName</key>
 	<string>포켓타임</string>
+	<key>CFBundleIconFile</key>
+	<string>DayMac.icns</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
