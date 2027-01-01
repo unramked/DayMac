@@ -75,6 +75,10 @@ PY
     sha="$(cut -d' ' -f1 dist/DayMac.dmg.sha256)"
     notes="$RUNNER_TEMP/DayMac-notes.md"
     printf 'macOS 14+ · Apple Silicon / Intel · Sparkle Ed25519\n\nSHA-256  %s\n\n' "$sha" > "$notes"
+    if [[ -f "notes/$tag.md" ]]; then
+      cat "notes/$tag.md" >> "$notes"
+      printf '\n\n' >> "$notes"
+    fi
     cat INSTALL.md >> "$notes"
     gh release create "$tag" --draft --target "$GITHUB_SHA" --title "DayMac $version" --notes-file "$notes" dist/DayMac.dmg dist/DayMac.dmg.sha256
     asset="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/DayMac.dmg"

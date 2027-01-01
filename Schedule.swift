@@ -54,6 +54,15 @@ struct Schedule {
         let key = String(format: "%04d-%02d-%02d",cal.component(.year,from:date),cal.component(.month,from:date),cal.component(.day,from:date))
         let rooms = root["places"] as? [String:String] ?? [:]
         let palette: [Color] = [.orange,.purple,.mint,.blue,.pink]
+        let tints = root["tints"] as? [String] ?? []
+        func subjectColor(_ index: Int) -> Color {
+            if palette.indices.contains(index) { return palette[index] }
+            guard tints.indices.contains(index), tints[index].count == 7,
+                  let rgb = UInt32(tints[index].dropFirst(), radix: 16) else { return .orange }
+            return Color(.sRGB, red: Double(rgb >> 16) / 255,
+                         green: Double((rgb >> 8) & 255) / 255,
+                         blue: Double(rgb & 255) / 255, opacity: 1)
+        }
         let rows = root["events"] as? [[Any]] ?? []
         func at(_ minute: Int) -> Date? {
             if minute == 1440 { return cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: date)) }
@@ -70,7 +79,7 @@ struct Schedule {
             let index = row[4] as? Int ?? 0
             return Lesson(id: pair.offset, title: change?["name"] as? String ?? name,
                           room: change?["place"] as? String ?? room ?? rooms[name] ?? "",
-                          start: start, end: end, color: palette.indices.contains(index) ? palette[index] : .orange,
+                          start: start, end: end, color: subjectColor(index),
                           temporary: change != nil)
         }.sorted { $0.start < $1.start }
     }

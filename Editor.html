@@ -310,6 +310,25 @@ body.dark input,body.dark select{color-scheme:dark}
 #desk.north #arcs,#desk.north #hot{transform:scaleY(-1)}
 #desk.west.north #arcs,#desk.west.north #hot{transform:scale(-1)}
 .native #desktopDemo,.native #backDesk{display:none!important}
+
+#settings #library{padding:8px 8px 24px;scroll-padding:8px}
+#settings #library input:focus-visible{outline:2px solid #348aff;outline-offset:2px}
+#settings #library .courseTools,#courseBulk,#swatches,#mixer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#settings #library .courseTools{margin:16px 0}
+#swatches{padding:4px;max-width:100%}
+#settings #library #swatches button{padding:0;min-height:24px;height:24px;width:24px;border-radius:50%;background:var(--color);box-shadow:inset 0 0 0 1px #8885}
+#swatches [aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}
+#mixer{padding:16px;border-radius:16px;background:var(--chip);gap:16px}
+#colorSample{display:grid;place-items:center;width:104px;height:88px;border-radius:12px;font-variant-numeric:tabular-nums}
+#channels{flex:1;min-width:216px}
+#channels label{display:grid;grid-template-columns:40px 1fr 56px;gap:8px;align-items:center}
+#channels output{text-align:right;font-variant-numeric:tabular-nums}
+#settings #library #channels input{min-height:24px;width:100%;padding:0;accent-color:var(--mixed);background:transparent}
+#settings #library #removeCourses{color:#dc4242}
+#courses .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+#courses .courseRow b{display:flex;align-items:center;min-width:0}
+#courses .dot{flex-shrink:0}
+#courses .courseRow input{width:24px;height:24px;margin:4px}
 </style>
 <main id="desktopDemo"><header><h1>DayMac</h1><nav><button id="openSettings">시간표</button><button id="theme">다크 모드</button><button id="compact">원만 표시</button><button id="pin">모서리 열기</button></nav></header>
 <div id="desk"><div class="bar"><div class="finder">Finder　파일　편집 <span class="optional">　보기　이동　윈도우</span></div><div class="notch">♪ <span>ıllı</span></div><div class="status"><button class="pill" id="pill" aria-label="일정 상세 정보" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><circle cx="12" cy="12" r="10" stroke="#514e56"/><circle id="ring" cx="12" cy="12" r="10" stroke="var(--accent)" pathLength="100" stroke-linecap="round" transform="rotate(-90 12 12)"/></g><text id="minutesLabel" x="12" y="15.7" text-anchor="middle">32</text></svg><b id="subject"></b><span id="left"></span></button><span class="optional">한　 83%</span><div class="battery"></div><time id="clock"></time></div></div>
@@ -340,18 +359,29 @@ body.dark input,body.dark select{color-scheme:dark}
 <div class="row"><output id="schoolStatus"></output><button class="blue" type="submit" id="generate">선택 요일 적용</button></div>
 </form></section>
 <section id="library" hidden>
-<form id="courseForm"><input id="courseName" maxlength="24" placeholder="과목명" required><input id="coursePlace" maxlength="30" placeholder="장소"><select id="courseColor" aria-label="과목 색상"></select><button class="blue">과목 추가</button></form>
+<form id="courseForm">
+<input id="courseName" maxlength="24" placeholder="과목명" aria-label="과목명" required>
+<input id="coursePlace" maxlength="30" placeholder="장소" aria-label="장소">
+<input type="hidden" id="courseColor" value="5">
+<button class="blue">과목 추가</button><button type="button" id="pickCourses" aria-pressed="false">선택</button>
+</form>
+<div class="courseTools"><div id="swatches" role="group" aria-label="과목 색상"></div><button id="addColor" aria-expanded="false" aria-controls="mixer">＋ 색상 추가</button></div>
+<div id="mixer" hidden>
+<output id="colorSample"></output>
+<div id="channels">
+<label>색조<input id="hue" type="range" min="0" max="360" value="205"><output></output></label>
+<label>채도<input id="sat" type="range" min="0" max="100" value="80"><output></output></label>
+<label>밝기<input id="val" type="range" min="0" max="100" value="95"><output></output></label>
+</div><button id="saveColor" class="blue">추가</button></div>
+<div class="courseTools"><input type="search" id="courseSearch" placeholder="과목명 검색" aria-label="과목명 검색">
+<div id="courseBulk" hidden><label><input type="checkbox" id="allCourses"> 전체 선택</label><button id="removeCourses" disabled>선택 삭제</button></div></div>
 <div id="courses"></div>
 </section>
-<section id="changes" hidden></section><div id="general"><label>모서리 위젯<input type="checkbox" id="cornerOn" checked></label><label>표시 위치<select id="cornerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select></label><label>메뉴 막대에 과목명 표시<input type="checkbox" id="showName"></label><label>다크 모드<input type="checkbox" id="night"></label></div><div id="weekly"><div id="weekTop"><span id="readout" aria-live="polite">일정 아래 손잡이를 위아래로 드래그하세요.</span><nav><button id="undo">실행 취소</button><button id="resetWeek">예시 복원</button></nav></div><div id="overview" hidden></div><div id="bulk"><button id="goSchool">시간 설정</button><button id="pickMode">선택</button><div id="multi" hidden><label><input type="checkbox" id="checkAll">전체</label><span id="selectedCount"></span><select id="assignName" aria-label="과목 선택"></select><button id="assignSelected" class="blue">일괄 지정</button><button id="deleteSelected">선택 삭제</button></div></div><div id="calendar"><div class="gridWeek" id="days"><b>시간</b><b style="color:#ed6170">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b style="color:#568aff">토</b></div><div class="gridWeek" id="hours"></div></div></div><footer><small id="settingsNote">주간 편집 예시 · 10분 단위로 조절할 수 있습니다.</small></footer></div></div><div id="boxMenu" hidden><button id="makeTemp">임시 시간표…</button></div></section>
+<section id="changes" hidden></section><div id="general"><label>모서리 위젯<input type="checkbox" id="cornerOn" checked></label><label>표시 위치<select id="cornerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select></label><label>메뉴 막대에 과목명 표시<input type="checkbox" id="showName"></label><label>다크 모드<input type="checkbox" id="night"></label></div><div id="weekly"><div id="weekTop"><span id="readout" aria-live="polite">일정 아래 손잡이를 위아래로 드래그하세요.</span><nav><button id="undo">실행 취소</button></nav></div><div id="overview" hidden></div><div id="bulk"><button id="goSchool">시간 설정</button><button id="pickMode">선택</button><div id="multi" hidden><label><input type="checkbox" id="checkAll">전체</label><span id="selectedCount"></span><select id="assignName" aria-label="과목 선택"></select><button id="assignSelected" class="blue">일괄 지정</button><button id="deleteSelected">선택 삭제</button></div></div><div id="calendar"><div class="gridWeek" id="days"><b>시간</b><b style="color:#ed6170">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b style="color:#568aff">토</b></div><div class="gridWeek" id="hours"></div></div></div><footer><small id="settingsNote">주간 편집 예시 · 10분 단위로 조절할 수 있습니다.</small></footer></div></div><div id="boxMenu" hidden><button id="makeTemp">임시 시간표…</button></div></section>
 <dialog id="temp" aria-label="임시 시간표"><form id="tempForm"><h2>임시 시간표</h2><p id="dateInfo"></p><small id="baseInfo"></small><label>과목명<input id="tempName" maxlength="24" required></label><label>장소<input id="tempPlace" maxlength="32" placeholder="장소 입력"></label><p>이 날짜에만 적용됩니다. 수업 시간과 매주 반복되는 일정은 유지됩니다.</p><footer><button type="button" id="clearTemp">원래대로</button><nav><button type="button" id="cancelTemp">취소</button><button id="saveTemp">적용</button></nav></footer></form></dialog><dialog id="newEvent" aria-label="새 일정"><form id="eventForm"><h2>새 일정</h2><p id="newWhen"></p><label>과목<select id="newClass"></select></label><label>장소<input id="newPlace" maxlength="30"></label><label>일정 이름<input id="eventName" maxlength="25" placeholder="예: 물리학" autocomplete="off"></label><label>색상<select id="eventColor"><option value="0">주황</option><option value="1">보라</option><option value="2">민트</option><option value="3">파랑</option><option value="4">분홍</option></select></label><footer><button type="button" id="cancelNew">취소</button><button type="submit" id="addNew">추가</button></footer></form></dialog>
 <script>
-const $=id=>document.getElementById(id),desk=$('desk'),palette=[
-['미적분학',570,660,'공학관 302','#ff833b','#cf5315'],
-['디자인 기초',660,720,'미술관 201','#9971ed','#8053ca'],
-['점심시간',720,780,'학생 식당','#25baa0','#087f70'],
-['영어 회화',780,840,'인문관 105','#5299ff','#246cc7'],
-['개인 공부',840,900,'중앙도서관','#ef7299','#c63870']]
+const $=id=>document.getElementById(id),desk=$('desk'),palette=
+'#ff833b #9971ed #25baa0 #5299ff #ef7299 #f04449 #ff8b20 #f6c623 #31b761 #3386ff #4845c2 #a34dea'.split(' ').map(tint=>[null,null,null,null,tint,tint])
 const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0')
 let seg=[],bars=[],timeline=[],live=true,stamp='',nextDay=null
 let now=628,run=false,active=-1,pinned=false,opened=false,focus=0,old=performance.now(),openedAt=0,restart=0
@@ -512,17 +542,9 @@ function frame(t){
  })
  requestAnimationFrame(frame)
 }
-const sample=[
-[0,600,690,'산책',2],[0,840,960,'독서',1],[0,1140,1200,'주간 계획',4],
-[1,540,630,'미적분학',0],[1,720,780,'점심시간',2],[1,840,930,'영어 회화',3],[1,1020,1110,'개인 공부',4],
-[2,600,690,'디자인 기초',1],[2,780,870,'자료구조',3],[2,960,1050,'팀 프로젝트',0],
-[3,570,660,'미적분학',0],[3,720,780,'점심시간',2],[3,840,960,'디자인 기초',1],[3,1080,1140,'운동',4],
-[4,540,600,'영어 회화',3],[4,660,750,'자료구조',3],[4,840,930,'개인 공부',4],
-[5,600,720,'디자인 기초',1],[5,780,870,'미적분학',0],[5,960,1050,'팀 프로젝트',0],
-[6,660,750,'운동',4],[6,900,1020,'개인 공부',2]]
 const cal=$('calendar'),hours=$('hours'),names='일월화수목금토',historyWeek=[]
-let events=sample.slice(),drag=null,auto=0,preview=false,draft=null
-const basePlaces={'미적분학':'공학관 302','디자인 기초':'미술관 201','자료구조':'공학관 204','영어 회화':'인문관 105','개인 공부':'중앙도서관','점심시간':'학생 식당','운동':'체육관','산책':'공원','독서':'도서관','주간 계획':'집','팀 프로젝트':'스터디룸'}
+let events=[],drag=null,auto=0,preview=false,draft=null
+const basePlaces={}
 const basePlace=e=>e[5]??basePlaces[e[3]]??''
 const sunday=new Date();sunday.setHours(12,0,0,0);sunday.setDate(sunday.getDate()-sunday.getDay())
 let offset=0,editing=-1,tab='week'
@@ -584,7 +606,7 @@ function selectTab(id){if(picking)setPicking(false);
  $('paneTitle').textContent=labels[id];$('weekly').hidden=!(preview||id==='week')
  $('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes','summary'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
  $('overview').hidden=!preview;cal.hidden=preview
- $('undo').hidden=$('resetWeek').hidden=preview
+ $('undo').hidden=preview
  $('settingsNote').textContent=id==='general'?'현재 시안에 바로 적용됩니다.':'10분 단위 · 변경은 이 시안에서만 유지됩니다.'
  $('readout').textContent=preview?'주간 시간표':hint
  if(id==='week')cal.scrollTop=Math.max(0,(Math.min(540,...events.map(e=>e[1]))-30)*2.4)
@@ -654,7 +676,7 @@ function commit(next,msg){
  historyWeek.push(events);events=next;draw();save();$('readout').textContent=msg
 }
 $('undo').onclick=()=>{if(historyWeek.length){events=historyWeek.pop();draw();save();$('readout').textContent=preview?'일과 범위를 갱신했습니다.':hint}}
-$('resetWeek').onclick=()=>commit(sample.slice(),'예시 시간표를 복원했습니다.')
+
 function position(box,e){
  box.style.top=(e[1]*2.4)+'px';box.style.height=((e[2]-e[1])*2.4)+'px'
  box.classList.toggle('short',e[2]-e[1]<60);box.classList.toggle('tiny',e[2]-e[1]<20)
@@ -682,7 +704,7 @@ function proposed(d,day,minute){
  const diff=snap(minute-d.origin)
  if(d.mode==='new'){
  const anchor=d.anchor,b=clamp(snap(minute),0,1440)
- return [d.day,Math.min(anchor,b),Math.max(anchor+(b===anchor?10:0),b),'새 일정',events.length%5]
+ return [d.day,Math.min(anchor,b),Math.max(anchor+(b===anchor?10:0),b),'새 일정',5+events.length%7]
  }
  const e=events[d.i].slice()
  if(d.mode==='size'){
@@ -739,8 +761,8 @@ $('eventForm').onsubmit=e=>{
 $('cancelNew').onclick=()=>$('newEvent').close()
 $('newEvent').onclose=()=>{if(draft)$('readout').textContent=hint;draft=null}
 $('readout').textContent=hint
-let picking=false;const chosen=new Set(),colors=['주황','보라','민트','파랑','분홍']
-let catalog=sample.filter((e,i)=>sample.findIndex(v=>v[3]===e[3])===i).map(e=>[e[3],basePlace(e),e[4]])
+let picking=false;const chosen=new Set(),colors=['주황 (기존)','보라 (기존)','민트','파랑 (기존)','분홍','빨강','주황','노랑','초록','파랑','남색','보라']
+let catalog=[]
 const bridge=window.webkit?.messageHandlers?.dayStore,native=!!bridge
 function prefs(){return {enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
 function corner(){
@@ -752,9 +774,11 @@ function corner(){
 $('cornerOn').onchange=$('cornerPos').onchange=()=>{corner();save()}
 for(const id of ['night','showName','compact','theme'])$(id).addEventListener(id==='night'||id==='showName'?'change':'click',()=>queueMicrotask(save))
 let saved=null
-try{saved=window.initialSchedule||JSON.parse(localStorage.getItem('day.editor.v2'));if(saved){events=saved.events;catalog=saved.catalog}}catch{}
+try{saved=window.initialSchedule||JSON.parse(localStorage.getItem('day.editor.v2'));if(saved){events=saved.events;catalog=saved.catalog
+ Object.assign(basePlaces,saved.places||{})
+ for(const hex of saved.customColors||[])appendColor(hex)}}catch{}
 function save(){
- try{const payload=JSON.stringify({events,catalog,school:schoolData(),prefs:prefs(),places:basePlaces});if(native)bridge.postMessage(payload);else localStorage.setItem('day.editor.v2',payload)}catch{$('readout').textContent='기기에 저장할 수 없습니다'}
+ try{const payload=JSON.stringify({events,catalog,customColors:palette.slice(12).map(p=>p[4]),tints:palette.map(p=>p[4]),school:schoolData(),prefs:prefs(),places:basePlaces});if(native)bridge.postMessage(payload);else localStorage.setItem('day.editor.v2',payload)}catch{$('readout').textContent='기기에 저장할 수 없습니다'}
 }
 function choices(id,items,first){
  const select=$(id),val=select.value;select.replaceChildren()
@@ -762,42 +786,141 @@ function choices(id,items,first){
  items.forEach((v,i)=>select.add(new Option(v,String(i))))
  if([...select.options].some(opt=>opt.value===val))select.value=val
 }
+function appendColor(hex){
+ if(!/^#[0-9a-f]{6}$/i.test(hex))return
+ colors.push(hex.toUpperCase())
+ palette.push([null,null,null,null,hex,hex])
+}
+function renderColors(){
+ const box=$('swatches');box.replaceChildren()
+ const previous=$('eventColor').value
+ $('eventColor').replaceChildren()
+ for(let i=5;i<palette.length;i++){
+  const b=document.createElement('button')
+  b.style.setProperty('--color',palette[i][4])
+  b.title=colors[i];b.setAttribute('aria-label',colors[i])
+  b.setAttribute('aria-pressed',i===+$('courseColor').value)
+  b.onclick=()=>{$('courseColor').value=i;for(const c of box.children)c.setAttribute('aria-pressed',c===b)}
+  box.append(b)
+  $('eventColor').add(new Option(colors[i],String(i)))
+ }
+ for(let i=0;i<5;i++)if(catalog.some(c=>c[2]===i))$('eventColor').add(new Option(colors[i],String(i)))
+ if([...$('eventColor').options].some(o=>o.value===previous))$('eventColor').value=previous
+}
+function mixColor(){
+ const h=+$('hue').value/60,s=+$('sat').value/100,v=+$('val').value/100
+ const rgb=[5,3,1].map(n=>{
+  const k=(n+h)%6
+  return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1))))
+ })
+ const hex='#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('')
+ const out=$('colorSample')
+ out.textContent=hex.toUpperCase();out.style.background=hex
+ out.style.color=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>145?'black':'white'
+ $('mixer').style.setProperty('--mixed',hex)
+ for(const input of $('channels').querySelectorAll('input'))input.nextElementSibling.textContent=input.value+(input.id==='hue'?'°':'%')
+ return hex
+}
+function toggleMixer(open){
+ $('mixer').hidden=!open;$('addColor').setAttribute('aria-expanded',open)
+ if(open)mixColor()
+}
+$('channels').oninput=mixColor
+$('addColor').onclick=()=>toggleMixer($('mixer').hidden)
+$('saveColor').onclick=()=>{
+ const hex=mixColor()
+ let idx=palette.findIndex((p,i)=>i>=5&&p[4]===hex)
+ if(idx<0){idx=palette.length;appendColor(hex)}
+ $('courseColor').value=idx;renderColors();toggleMixer(false);save()
+}
+let coursePicking=false
+const selectedCourses=new Set()
+function filteredCourses(){
+ const query=$('courseSearch').value.trim().normalize().toLowerCase()
+ return catalog.filter(c=>c[0].normalize().toLowerCase().includes(query))
+}
+function syncCourses(){
+ const visible=filteredCourses(),n=visible.filter(c=>selectedCourses.has(c[0])).length
+ $('allCourses').disabled=!visible.length
+ $('allCourses').checked=n>0&&n===visible.length
+ $('allCourses').indeterminate=n>0&&n<visible.length
+ $('removeCourses').disabled=!selectedCourses.size
+ $('removeCourses').textContent='선택 삭제 ('+selectedCourses.size+')'
+}
+function setCoursePicking(on){
+ coursePicking=on;selectedCourses.clear()
+ $('pickCourses').textContent=on?'취소':'선택'
+ $('pickCourses').setAttribute('aria-pressed',on)
+ $('courseBulk').hidden=!on;showCourses()
+}
+$('pickCourses').onclick=()=>setCoursePicking(!coursePicking)
+$('courseSearch').oninput=showCourses
+$('allCourses').onchange=()=>{
+ for(const [name] of filteredCourses()){
+  if($('allCourses').checked)selectedCourses.add(name);else selectedCourses.delete(name)
+ }
+ showCourses()
+}
+$('removeCourses').onclick=()=>removeCourses(new Set(selectedCourses))
+function removeCourses(names){
+ if(!names.size)return
+ const count=events.filter(e=>names.has(e[3])).length
+ const changes=events.reduce((n,e)=>n+Object.values(e[6]||{}).filter(v=>names.has(e[3])||names.has(v.name)).length,0)
+ const list=[...names].slice(0,4).join(', ')+(names.size>4?' 외 '+(names.size-4)+'개':'')
+ if(!confirm('과목 '+names.size+'개를 삭제할까요?\n'+list+'\n시간표 일정 '+count+'개와 임시 변경 '+changes+'개도 삭제됩니다.'))return
+ function withoutCourses(rows){
+  return rows.filter(e=>!names.has(e[3])).map(e=>{
+   if(!e[6])return e
+   const copy=e.slice()
+   copy[6]=Object.fromEntries(Object.entries(e[6]).filter(([,v])=>!names.has(v.name)))
+   return copy
+  })
+ }
+ events=withoutCourses(events)
+ historyWeek.forEach((rows,i)=>{historyWeek[i]=withoutCourses(rows)})
+ const next=catalog.filter(c=>!names.has(c[0]))
+ for(const id of ['defaultClass','assignName','newClass']){
+  const field=$(id),i=next.indexOf(catalog[field.value])
+  field.value=i<0?'':String(i)
+ }
+ catalog=next;setCoursePicking(false);refreshCourses();draw();plan();save()
+}
 function refreshCourses(){
  const options=catalog.map(e=>e[0])
  choices('assignName',options,'과목 선택');choices('defaultClass',options,'교시 번호');choices('newClass',options,'직접 입력')
+ showCourses()
+}
+function showCourses(){
  $('courses').replaceChildren()
- catalog.forEach(([name,place,c],idx)=>{
- const line=document.createElement('div'),title=document.createElement('b'),dot=document.createElement('i'),loc=document.createElement('span'),del=document.createElement('button')
- line.className='courseRow';dot.className='dot';dot.style.setProperty('--c',palette[c][4]);title.append(dot,name);loc.textContent=place||'—';del.type='button';del.textContent='×';del.title=name+' 과목 삭제';del.setAttribute('aria-label',del.title)
- del.onclick=()=>{
-  const matches=e=>e[3]===name
-  const count=events.filter(matches).length
-  const changes=events.reduce((n,e)=>n+Object.values(e[6]||{}).filter(v=>matches(e)||v.name===name).length,0)
-  if(!confirm('‘'+name+'’ 과목을 삭제할까요?\n시간표 일정 '+count+'개와 임시 변경 '+changes+'개도 삭제됩니다.'))return
-  function withoutCourse(rows){
-   return rows.filter(e=>!matches(e)).map(e=>{
-    if(!e[6])return e
-    const copy=e.slice()
-    copy[6]=Object.fromEntries(Object.entries(e[6]).filter(([,v])=>v.name!==name))
-    return copy
-   })
+ for(const [name,place,c] of filteredCourses()){
+  const line=document.createElement('div'),title=document.createElement('b'),dot=document.createElement('i'),loc=document.createElement('span')
+  line.className='courseRow';dot.className='dot';dot.style.setProperty('--c',palette[c][4]);title.append(dot,name);loc.textContent=place||'—'
+  const control=document.createElement(coursePicking?'input':'button')
+  if(coursePicking){
+   control.type='checkbox';control.checked=selectedCourses.has(name)
+   control.onchange=()=>{if(control.checked)selectedCourses.add(name);else selectedCourses.delete(name);syncCourses()}
+   control.title=name+' 선택'
+   line.onclick=e=>{if(e.target!==control)control.click()}
+  }else{
+   control.type='button';control.textContent='×';control.title=name+' 과목 삭제'
+   control.onclick=()=>removeCourses(new Set([name]))
   }
-  events=withoutCourse(events)
-  historyWeek.forEach((rows,i)=>{historyWeek[i]=withoutCourse(rows)})
-  catalog.splice(idx,1)
-  for(const id of ['defaultClass','assignName','newClass']){
-   const field=$(id)
-   if(field.value!=='')field.value=+field.value===idx?'':String(+field.value-(+field.value>idx?1:0))
-  }
-  refreshCourses();draw();plan();save()
+  control.setAttribute('aria-label',control.title)
+  line.append(title,loc,control);$('courses').append(line)
  }
- line.append(title,loc,del);$('courses').append(line)
- })
+ syncCourses()
 }
 $('courseForm').onsubmit=e=>{
  e.preventDefault();const name=$('courseName').value.trim();if(!name)return
  const item=[name,$('coursePlace').value.trim(),+$('courseColor').value]
- catalog=catalog.filter(c=>c[0]!==name);catalog.push(item);refreshCourses();save();$('courseName').value='';$('coursePlace').value='';$('courseName').focus()
+ const existing=catalog.findIndex(c=>c[0]===name)
+ if(existing<0)catalog.push(item)
+ else {
+  catalog[existing]=item
+  events=events.map(e=>e[3]===name?[...e.slice(0,4),item[2],item[1],...e.slice(6)]:e)
+  draw()
+ }
+ $('courseSearch').value='';refreshCourses();plan();save();$('courseName').value='';$('coursePlace').value='';$('courseName').focus()
 }
 $('newClass').onchange=()=>{
  const v=catalog[$('newClass').value];$('eventName').value=v?.[0]||'';$('newPlace').value=v?.[1]||'';if(v)$('eventColor').value=v[2]
@@ -844,7 +967,7 @@ function generate(){
  rows.push([day,t,t+min,name,c,loc]);t+=min
  }
  for(let j=1;j<=num;j++){
- push(dur,course?.[0]||j+'교시',course?.[2]??(j-1)%5,course?.[1]||'')
+ push(dur,course?.[0]||j+'교시',course?.[2]??5+(j-1)%7,course?.[1]||'')
  const lunch=+$('lunchAfter').value===j,clean=+$('cleanAfter').value===j||($('cleanAfter').value==='last'&&j===num)
  if(lunch)push(+$('lunchMin').value,'점심시간',2,'학생 식당')
  if(clean)push(+$('cleanMin').value,'청소시간',3,'교실')
@@ -885,7 +1008,7 @@ function boot(){
  for(let i=1;i<=14;i++)$(id).add(new Option(i+'교시 후',String(i)))
  }
  $('cleanAfter').add(new Option('마지막 교시 후','last'));$('lunchAfter').value='4'
- choices('courseColor',colors);refreshCourses()
+ renderColors();refreshCourses()
  for(const [k,v] of Object.entries(saved?.school||{})){const el=$(k);if(!el)continue;if(el.type==='checkbox')el.checked=v;else el.value=v}
  $('viewDate').value=iso(new Date());$('real').classList.add('blue')
  $('openSettings').onclick=showSettings
