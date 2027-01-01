@@ -29,11 +29,6 @@ import Sparkle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMenus()
-        if let url = Bundle.main.object(forInfoDictionaryKey:"SUFeedURL") as? String,
-           url.hasPrefix("https://"), let key = Bundle.main.object(forInfoDictionaryKey:"SUPublicEDKey") as? String,
-           Data(base64Encoded:key)?.count == 32 {
-            updater = SPUStandardUpdaterController(startingUpdater:true,updaterDelegate:nil,userDriverDelegate:nil)
-        }
         if let b = status.button {
             b.target = self
             b.action = #selector(clicked)
@@ -54,6 +49,7 @@ import Sparkle
         timer = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak self] _ in self?.update() }
         tracking = Timer.scheduledTimer(withTimeInterval:0.08,repeats:true) { [weak self] _ in self?.track() }
         open()
+        configureUpdates()
     }
     func installMenus() {
         let main = NSMenu()
@@ -83,6 +79,7 @@ import Sparkle
         let config = WKWebViewConfiguration()
         let content = config.userContentController
         content.add(self,name:"dayStore")
+        content.add(self,name:"dayUpdates")
         config.websiteDataStore = .nonPersistent()
         lastSave = Schedule.read()
         readyToWrite = Schedule.storage != nil && (lastSave == nil || model.schedule.root["events"] != nil)
@@ -94,7 +91,7 @@ import Sparkle
         web.uiDelegate = self
         web.navigationDelegate = self
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1248,height:800),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "DayMac"
+        window.title = "DayMac " + appVersion
         window.minSize = NSSize(width:928,height:600)
         window.isReleasedWhenClosed = false
         window.contentView = web
@@ -106,6 +103,7 @@ import Sparkle
     }
     func webView(_ webView:WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
+        syncUpdateControls()
         navigate()
     }
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy)->Void) {
@@ -114,12 +112,22 @@ import Sparkle
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message:String, initiatedByFrame frame:WKFrameInfo, completionHandler:@escaping (Bool)->Void) {
         let a = NSAlert()
         a.messageText = message
-        a.addButton(withTitle:"교체")
+        a.addButton(withTitle:message.contains("삭제") ? "삭제" : "교체")
         a.addButton(withTitle:"취소")
         a.beginSheetModal(for:window) { completionHandler($0 == .alertFirstButtonReturn) }
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
-        guard readyToWrite, message.frameInfo.isMainFrame,message.frameInfo.request.url?.isFileURL == true,
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.request.url?.standardizedFileURL.path == Bundle.main.url(forResource:"Editor",withExtension:"html")?.standardizedFileURL.path else { return }
+        if message.name == "dayUpdates" {
+            switch message.body as? String {
+            case "check": checkUpdates()
+            case "toggle": toggleAuto()
+            default: break
+            }
+            return
+        }
+        guard readyToWrite,
               let value = message.body as? String, let data = value.data(using:.utf8), data != lastSave,
               let url = Schedule.storage else { return }
         let updated = Schedule(data:data)
@@ -231,12 +239,51 @@ import Sparkle
 }
 
 extension DayApp {
+    var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "–"
+    }
+    func configureUpdates() {
+        guard let url = Bundle.main.object(forInfoDictionaryKey:"SUFeedURL") as? String,
+              url.hasPrefix("https://"), let key = Bundle.main.object(forInfoDictionaryKey:"SUPublicEDKey") as? String,
+              Data(base64Encoded:key)?.count == 32 else { return }
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey:"DayMacDidChooseUpdates") {
+            startUpdates()
+            return
+        }
+        let prompt = NSAlert()
+        prompt.messageText = "DayMac 자동 업데이트를 켤까요?"
+        prompt.informativeText = "현재 버전 " + appVersion + "\n새 버전을 주기적으로 확인하고 자동으로 다운로드합니다. 일반 설정에서 언제든지 변경할 수 있습니다."
+        prompt.addButton(withTitle:"자동 업데이트 켜기")
+        prompt.addButton(withTitle:"직접 확인")
+        prompt.beginSheetModal(for:window) { [weak self] response in
+            guard let self else { return }
+            let enabled = response == .alertFirstButtonReturn
+            defaults.set(enabled,forKey:"SUEnableAutomaticChecks")
+            defaults.set(enabled,forKey:"SUAutomaticallyUpdate")
+            defaults.set(true,forKey:"DayMacDidChooseUpdates")
+            self.startUpdates()
+            if enabled { self.updater?.updater.checkForUpdatesInBackground() }
+        }
+    }
+    func startUpdates() {
+        updater = SPUStandardUpdaterController(startingUpdater:true,updaterDelegate:nil,userDriverDelegate:nil)
+        syncUpdateControls()
+    }
+    func syncUpdateControls() {
+        guard loaded else { return }
+        let data: [String:Any] = ["version":appVersion,"enabled":autoEnabled,"available":updater != nil]
+        guard let encoded = try? JSONSerialization.data(withJSONObject:data),
+              let json = String(data:encoded,encoding:.utf8) else { return }
+        web.evaluateJavaScript("window.dayUpdateState(" + json + ")",completionHandler:nil)
+    }
     var autoEnabled: Bool { updater?.updater.automaticallyChecksForUpdates ?? false }
     @objc func toggleAuto() {
         guard let engine = updater?.updater else { return }
         let enabled = !autoEnabled
         engine.automaticallyChecksForUpdates = enabled
         engine.automaticallyDownloadsUpdates = enabled
+        syncUpdateControls()
     }
     @objc func checkUpdates() {
         guard let controller = updater else { return alert("업데이트는 공식 배포판에서 사용할 수 있습니다.") }

@@ -26,7 +26,7 @@ Only proceed if you trust the source and have verified that the DMG matches the 
 
 You can also build DayMac locally with Xcode for free. No paid developer membership is needed for personal testing. [Build instructions](https://github.com/unramked/DayMac/blob/main/README.md#local-build)
 
-Starting with 1.0.2, updates work without a GitHub account. Right-click the menu bar icon to enable automatic updates or check manually.
+Starting with 1.0.5, choose automatic updates on first launch. Open **일반** (General) to see the installed version, change your choice or click **업데이트 확인…** (Check for Updates). On older releases, right-click the menu bar icon to check for updates. If the command is missing, quit DayMac and replace the app in Applications with the latest DMG version.
 
 ## Plan your week
 
