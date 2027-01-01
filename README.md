@@ -1,5 +1,6 @@
 <p align="center">
   <a href="https://github.com/unramked/DayMac/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/unramked/DayMac?label=Release&amp;color=008bd2"></a>
+  <a href="https://github.com/unramked/DayMac/releases"><img alt="DayMac DMG downloads" src="https://img.shields.io/github/downloads/unramked/DayMac/DayMac.dmg?displayAssetName=false&amp;label=Downloads&amp;color=00a680"></a>
   <img alt="UI · SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-74ad17">
   <a href="https://github.com/unramked/DayMac/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/unramked/DayMac?style=flat&amp;label=Stars&amp;color=7840dd"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/Platform-macOS%2014%2B-008bd2">
