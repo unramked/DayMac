@@ -1001,18 +1001,25 @@ function setupDesktop(){
  .group{background:var(--chip);border-radius:10px;padding:3px;gap:0}
  .group button{font-size:13px;border-radius:8px;padding:7px 9px}
  .group button[aria-pressed=true]{background:#2478ee;color:white}
+ #move{background:#2478ee;color:white;border-radius:8px;padding:8px 16px}
+ #move:disabled{opacity:.45;cursor:default}
+ #moveHint{text-align:right;padding:0 16px 8px;color:var(--muted);font-size:13px}
  output{width:40px}
  </style><label class="row enable">${L('바탕화면에 위젯 표시','Show desktop widget')}<input type="checkbox" id="enabled"></label>
  <div class="grid">${names.map((name,i)=>'<button class="tile" aria-label="'+name+'"><div class="preview" aria-hidden="true"><div class="card s'+i+'">'+cards[i]+'</div></div>'+name+'</button>').join('')}</div>
- <div class="settings"><div class="row">${L('크기','Size')}<div id="size" class="group"></div>${L('위치','Position')}<div id="pos" class="group"></div></div>
+ <div class="settings"><div class="row">${L('크기','Size')}<div id="size" class="group"></div><button id="move">${L('위치 편집','Edit position')}</button></div>
+ <div id="moveHint">${L('드래그를 놓으면 저장 · Esc로 취소','Drop to save · Esc to cancel')}</div>
  <div class="row">${L('테마','Theme')}<div id="theme" class="group"></div><label>${L('투명도','Transparency')}<input type="range" min="0" max="75" id="alpha"><output></output></label><label>${L('네온 효과','Neon')}<input type="checkbox" id="neon"></label></div></div>`
  const get=q=>root.querySelector(q),grid=get('.grid')
+ get('#move').onclick=()=>window.webkit?.messageHandlers.dayUpdates?.postMessage('editDesktop')
  function refresh(){
+  get('#move').disabled=!desktop.enabled
+  get('#moveHint').hidden=!desktop.enabled
   grid.classList.toggle('light',desktop.theme===1)
   grid.classList.toggle('neon',desktop.neon)
   grid.style.setProperty('--a',1-desktop.alpha/100)
   get('output').textContent=desktop.alpha+'%'
-  root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',desktop[b.dataset.key]===+b.dataset.value))
+  root.querySelectorAll('button[data-key]').forEach(b=>b.setAttribute('aria-pressed',desktop[b.dataset.key]===+b.dataset.value))
  }
  function bind(button,key,i){
   button.dataset.key=key;button.dataset.value=i
@@ -1021,7 +1028,6 @@ function setupDesktop(){
  root.querySelectorAll('.tile').forEach((b,i)=>bind(b,'design',i))
  for(const [key,labels] of Object.entries({
   size:L(['소형','중형','대형'],['Small','Medium','Large']),
-  pos:L(['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'],['Top left','Top right','Bottom left','Bottom right']),
   theme:L(['다크','라이트'],['Dark','Light'])
  })){
   labels.forEach((label,i)=>{

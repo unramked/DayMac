@@ -5,6 +5,41 @@ import WidgetKit
 import ServiceManagement
 import Sparkle
 
+final class DesktopPanel: NSPanel {
+    var finish: ((Bool) -> Void)?
+    private var offset: NSPoint?
+    private var moved = false
+    override var canBecomeKey: Bool { finish != nil }
+    override func sendEvent(_ event: NSEvent) {
+        guard let finish = finish else { super.sendEvent(event); return }
+        let point = NSEvent.mouseLocation
+        switch event.type {
+        case .leftMouseDown:
+            offset = NSPoint(x:point.x-frame.minX,y:point.y-frame.minY)
+            moved = false
+        case .leftMouseDragged:
+            guard let offset = offset else { return }
+            setFrameOrigin(NSPoint(x:point.x-offset.x,y:point.y-offset.y))
+            moved = true
+        case .leftMouseUp:
+            offset = nil
+            if moved { finish(true) }
+        case .rightMouseDown:
+            finish(false)
+        case .keyDown where event.keyCode == 53:
+            finish(false)
+        default: super.sendEvent(event)
+        }
+    }
+}
+
+private extension NSScreen {
+    var placementID: String {
+        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.stringValue ?? ""
+    }
+}
+
+
 @main final class DayApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     static func main() {
         let app = NSApplication.shared
@@ -17,7 +52,7 @@ import Sparkle
     let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
     var window: NSWindow!
     var web: WKWebView!
-    var desktopPanel: NSPanel?
+    var desktopPanel: DesktopPanel?
     var desktopOptions: DesktopOptions?
     var panel: NSPanel!
     var availableVersion = ""
@@ -157,6 +192,7 @@ import Sparkle
             switch message.body as? String {
             case "ko": changeLanguage("ko")
             case "en": changeLanguage("en")
+            case "editDesktop": startPlacement()
             case "check": checkUpdates()
             case "toggle": toggleAuto()
             default: break
@@ -178,24 +214,68 @@ import Sparkle
             WidgetCenter.shared.reloadAllTimelines()
         } catch { alert(error.localizedDescription) }
     }
+    func startPlacement() {
+        guard let widget = desktopPanel, widget.finish == nil else { return }
+        panel.orderOut(nil)
+        model.visible = false
+        widget.finish = { [weak self] save in self?.endPlacement(save:save) }
+        widget.ignoresMouseEvents = false
+        widget.level = .floating
+        widget.contentView?.wantsLayer = true
+        widget.contentView?.layer?.borderWidth = 3
+        widget.contentView?.layer?.borderColor = NSColor.systemBlue.cgColor
+        widget.contentView?.layer?.cornerRadius = 24
+        widget.makeKeyAndOrderFront(nil)
+        window.orderOut(nil)
+    }
+    func endPlacement(save:Bool, restore:Bool = true) {
+        guard let widget = desktopPanel, widget.finish != nil else { return }
+        widget.finish = nil
+        if save, let display = NSScreen.screens.first(where:{ $0.frame.contains(NSEvent.mouseLocation) }) ?? widget.screen {
+            let area = display.visibleFrame, frame = widget.frame
+            func ratio(_ value:CGFloat,_ length:CGFloat) -> Double {
+                Double(min(1,max(0,value/max(1,length))))
+            }
+            UserDefaults.standard.set([
+                "display":display.placementID,
+                "x":ratio(frame.minX-area.minX,area.width-frame.width),
+                "y":ratio(area.maxY-frame.maxY,area.height-frame.height)
+            ] as [String:Any],forKey:"DesktopPlacement")
+        }
+        widget.orderOut(nil)
+        desktopPanel = nil
+        configureDesktop(force:true)
+        if restore { show("desktop") }
+    }
+    func applicationDidResignActive(_ notification:Notification) {
+        guard desktopPanel?.finish != nil else { return }
+        endPlacement(save:false,restore:false)
+        window.orderBack(nil)
+    }
     func applicationDidChangeScreenParameters(_ notification: Notification) {
+        if desktopPanel?.finish != nil { endPlacement(save:false); return }
         configureDesktop(force:true)
     }
     func configureDesktop(force:Bool = false) {
         let options = DesktopOptions(model.schedule)
         guard force || options != desktopOptions else { return }
         desktopOptions = options
-        guard options.enabled, let display = NSScreen.screens.first else {
+        let placement = UserDefaults.standard.dictionary(forKey:"DesktopPlacement")
+        let preferred = NSScreen.screens.first { $0.placementID == (placement?["display"] as? String) }
+        guard options.enabled, let display = preferred ?? NSScreen.screens.first else {
             desktopPanel?.orderOut(nil)
             desktopPanel = nil
             return
         }
-        let f = display.visibleFrame.insetBy(dx:24,dy:24)
+        let f = display.visibleFrame
         let w = options.width * options.scale, h = options.height * options.scale
-        let x = options.position % 2 == 0 ? f.minX : f.maxX - w
-        let y = options.position < 2 ? f.maxY - h : f.minY
-        let rect = NSRect(x:x,y:y,width:w,height:h).integral
-        let widget = desktopPanel ?? NSPanel(contentRect:rect,styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
+        let dx = max(0,f.width-ceil(w)), dy = max(0,f.height-ceil(h))
+        let left = options.position % 2 == 0 ? 24 : dx-24
+        let top = options.position < 2 ? 24 : dy-24
+        let x = (placement?["x"] as? Double).map { CGFloat($0)*dx } ?? left
+        let y = (placement?["y"] as? Double).map { CGFloat($0)*dy } ?? top
+        let rect = NSRect(x:f.minX+min(dx,max(0,x.rounded())),y:f.maxY-ceil(h)-min(dy,max(0,y.rounded())),width:ceil(w),height:ceil(h))
+        let widget = desktopPanel ?? DesktopPanel(contentRect:rect,styleMask:[.borderless],backing:.buffered,defer:false)
         widget.level = NSWindow.Level(rawValue:Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
         widget.collectionBehavior = [.canJoinAllSpaces,.stationary,.ignoresCycle,.fullScreenNone]
         widget.isOpaque = false
@@ -216,7 +296,7 @@ import Sparkle
         panel.contentView = NSHostingView(rootView:Wedge(model:model,corner:model.schedule.corner))
     }
     func track() {
-        guard model.schedule.enabled else { return }
+        guard desktopPanel?.finish == nil, model.schedule.enabled else { return }
         let mouse = NSEvent.mouseLocation
         guard let s = NSScreen.screens.first(where:{$0.frame.contains(mouse)}) else { return }
         let f = s.frame, c = model.schedule.corner
@@ -306,6 +386,7 @@ import Sparkle
     @objc func general() { show("general") }
     @objc func open() { show("week") }
     func show(_ tab:String) {
+        endPlacement(save:false,restore:false)
         pending = tab
         guard window != nil else { return }
         NSApp.activate(ignoringOtherApps:true)
