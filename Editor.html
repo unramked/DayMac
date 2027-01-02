@@ -367,6 +367,23 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 .step select{width:80px;background-position:right 4px center!important;padding-right:16px!important}
 .clockPair{gap:4px}
 .clockPair select{min-width:64px;width:auto;padding-left:8px;font-variant-numeric:tabular-nums}
+#calendar.fit .gridWeek{min-width:0;grid-template-columns:56px repeat(7,minmax(0,1fr))}
+#calendar.fit #days b{font-size:13px!important;padding:8px 0;white-space:nowrap;overflow:hidden}
+#hours>div{background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hour,144px))}
+#calendar.fit #hours small{font-size:12px!important;line-height:14px}
+#settings #calendar.fit #hours .slot{font-size:14px!important;line-height:16px;padding:3px 4px;border-radius:6px;left:2px;right:2px;text-indent:0}
+#settings #calendar.fit #hours.selecting .slot{text-indent:24px}
+#settings #calendar.fit #hours .slot span{font-size:11px!important;line-height:14px;margin-top:1px}
+#settings #calendar.fit #hours .slot.twoLines span+span,#settings #calendar.fit #hours .slot.oneLine span{display:none}
+#settings #calendar.fit #hours .slot.micro{font-size:11px!important;padding:0 3px;line-height:12px}
+#settings #calendar.fit #hours .slot .grip{height:6px;padding:0}
+#settings #calendar.fit #hours .slot.changed:before{content:'●';background:none;color:#a674ff;padding:0;font-size:10px!important}
+body.dark{color-scheme:dark;--scroll-thumb:#62626f;--scroll-colors:#62626f transparent}
+body.dark ::-webkit-scrollbar{width:10px;height:10px}
+body.dark ::-webkit-scrollbar-track,body.dark ::-webkit-scrollbar-corner{background:transparent}
+body.dark ::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:2px solid transparent;background-clip:padding-box;border-radius:12px}
+body.dark ::-webkit-scrollbar-thumb:hover{background-color:#898998}
+body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 </style>
 <main id="desktopDemo"><header><h1>DayMac</h1><nav><button id="openSettings">시간표</button><button id="theme">다크 모드</button><button id="compact">원만 표시</button><button id="pin">모서리 열기</button></nav></header>
 <div id="desk"><div class="bar"><div class="finder">Finder　파일　편집 <span class="optional">　보기　이동　윈도우</span></div><div class="notch">♪ <span>ıllı</span></div><div class="status"><button class="pill" id="pill" aria-label="일정 상세 정보" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><circle cx="12" cy="12" r="10" stroke="#514e56"/><circle id="ring" cx="12" cy="12" r="10" stroke="var(--accent)" pathLength="100" stroke-linecap="round" transform="rotate(-90 12 12)"/></g><text id="minutesLabel" x="12" y="15.7" text-anchor="middle">32</text></svg><b id="subject"></b><span id="left"></span></button><span class="optional">한　 83%</span><div class="battery"></div><time id="clock"></time></div></div>
@@ -417,11 +434,12 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 <h3>업데이트</h3><section id="updateOptions" hidden>
 <div class="updateLine"><strong id="installedVersion">DayMac</strong><button id="checkUpdates" class="blue">업데이트 확인…</button></div>
 <label>자동 업데이트<input type="checkbox" id="autoUpdates"></label>
-</section></div><div id="weekly"><div id="weekTop"><span id="readout" aria-live="polite">일정 아래 손잡이를 위아래로 드래그하세요.</span><nav><button id="undo">실행 취소</button></nav></div><div id="bulk"><button id="goSchool">시간 설정</button><button id="pickMode">선택</button><div id="multi" hidden><label><input type="checkbox" id="checkAll">전체</label><span id="selectedCount"></span><select id="assignName" aria-label="과목 선택"></select><button id="assignSelected" class="blue">일괄 지정</button><button id="deleteSelected">선택 삭제</button></div></div><div id="calendar"><div class="gridWeek" id="days"><b>시간</b><b style="color:#ed6170">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b style="color:#568aff">토</b></div><div class="gridWeek" id="hours"></div></div></div><footer><small id="settingsNote">주간 편집 예시 · 10분 단위로 조절할 수 있습니다.</small></footer></div></div><div id="boxMenu" hidden><button id="makeTemp">임시 시간표…</button></div></section>
+</section></div><div id="weekly"><div id="weekTop"><span id="readout" aria-live="polite">일정 아래 손잡이를 위아래로 드래그하세요.</span><nav><button id="fitWeek"></button><button id="undo">실행 취소</button></nav></div><div id="bulk"><button id="goSchool">시간 설정</button><button id="pickMode">선택</button><div id="multi" hidden><label><input type="checkbox" id="checkAll">전체</label><span id="selectedCount"></span><select id="assignName" aria-label="과목 선택"></select><button id="assignSelected" class="blue">일괄 지정</button><button id="deleteSelected">선택 삭제</button></div></div><div id="calendar"><div class="gridWeek" id="days"><b>시간</b><b style="color:#ed6170">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b style="color:#568aff">토</b></div><div class="gridWeek" id="hours"></div></div></div><footer><small id="settingsNote">주간 편집 예시 · 10분 단위로 조절할 수 있습니다.</small></footer></div></div><div id="boxMenu" hidden><button id="makeTemp">임시 시간표…</button></div></section>
 <dialog id="temp" aria-label="임시 시간표"><form id="tempForm"><h2>임시 시간표</h2><p id="dateInfo"></p><small id="baseInfo"></small><label>과목명<input id="tempName" maxlength="24" required></label><label>장소<input id="tempPlace" maxlength="32" placeholder="장소 입력"></label><p>이 날짜에만 적용됩니다. 수업 시간과 매주 반복되는 일정은 유지됩니다.</p><footer><button type="button" id="clearTemp">원래대로</button><nav><button type="button" id="cancelTemp">취소</button><button id="saveTemp">적용</button></nav></footer></form></dialog><dialog id="newEvent" aria-label="새 일정"><form id="eventForm"><h2>새 일정</h2><p id="newWhen"></p><label>과목<select id="newClass"></select></label><label>장소<input id="newPlace" maxlength="30"></label><label>일정 이름<input id="eventName" maxlength="25" placeholder="예: 물리학" autocomplete="off"></label><label>색상<select id="eventColor"><option value="0">주황</option><option value="1">보라</option><option value="2">민트</option><option value="3">파랑</option><option value="4">분홍</option></select></label><footer><button type="button" id="cancelNew">취소</button><button type="submit" id="addNew">추가</button></footer></form></dialog>
 <script>
 const english=window.dayLanguage==="en"
 const translations={
+ '확대 보기':'Zoom in','한눈에 보기':'Fit week',
  '바탕화면 위젯':'Desktop widget',
  '시간바 네온 효과':'Neon progress bars',
  "DayMac 앱": "DayMac",
@@ -798,25 +816,41 @@ function selectTab(id){if(picking)setPicking(false);
  $('paneTitle').textContent=labels[id];$('weekly').hidden=id!=='week'
  $('desktop').hidden=id!=='desktop';$('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
  $('readout').textContent=hint
- if(id==='week')cal.scrollTop=Math.max(0,gridY(Math.min(540,...events.map(e=>e[1]))-30))
+ if(id==='week')layoutWeek()
+ if(id==='week'&&!fitWeek)cal.scrollTop=Math.max(0,gridY(Math.min(540,...events.map(e=>e[1]))-30))
  listChanges()
 }
 for(const id of ['week','changes','general','school','library','desktop'])$(id+'Tab').onclick=()=>selectTab(id)
 function shiftWeek(n){offset=n;draw();$('readout').textContent=hint}
 $('prev').onclick=()=>shiftWeek(offset-1);$('forward').onclick=()=>shiftWeek(offset+1);$('today').onclick=()=>shiftWeek(0)
-let visibleHours=[]
+let visibleHours=[],hourPx=144,fitWeek=true
+function layoutWeek(){
+ if(!cal.clientHeight||drag||!visibleHours.length)return
+ const available=cal.clientHeight-$('days').offsetHeight-1
+ hourPx=fitWeek?Math.max(1,available/visibleHours.length):144
+ hours.style.height=visibleHours.length*hourPx+'px'
+ hours.style.setProperty('--hour',hourPx+'px')
+ hours.querySelectorAll('small').forEach((el,i)=>el.style.top=i*hourPx+'px')
+ hours.querySelectorAll('.slot[data-index]').forEach(box=>sizeSlot(box,events[+box.dataset.index]))
+ if(fitWeek)cal.scrollTop=0
+}
+new ResizeObserver(layoutWeek).observe(cal)
+$('fitWeek').onclick=()=>{
+ fitWeek=!fitWeek;draw();save()
+ if(!fitWeek)cal.scrollTop=gridY(Math.max(0,Math.min(540,...events.map(e=>e[1]))-30))
+}
 function gridY(minute){
  const h=Math.floor(minute/60)
  const index=visibleHours.findIndex(v=>v>=h)
- if(index<0)return visibleHours.length*144
- return index*144+(visibleHours[index]===h?(minute-h*60)*2.4:0)
+ if(index<0)return visibleHours.length*hourPx
+ return index*hourPx+(visibleHours[index]===h?(minute-h*60)*hourPx/60:0)
 }
 function minuteAt(y,end=false){
  if(y<=0)return visibleHours[0]*60
- if(y>=visibleHours.length*144)return (visibleHours.at(-1)+1)*60
- const i=Math.floor(y/144)
- if(end&&i&&y===i*144)return (visibleHours[i-1]+1)*60
- return visibleHours[i]*60+(y%144)/2.4
+ if(y>=visibleHours.length*hourPx)return (visibleHours.at(-1)+1)*60
+ const i=Math.floor(y/hourPx)
+ if(end&&i&&Math.abs(y-i*hourPx)<0.00001)return (visibleHours[i-1]+1)*60
+ return visibleHours[i]*60+(y-i*hourPx)*60/hourPx
 }
 function valid(e,i){
  return e[1]>=0&&e[2]<=1440&&e[2]-e[1]>=10&&!events.some((v,j)=>j!==i&&v[0]===e[0]&&e[1]<v[2]&&e[2]>v[1])
@@ -827,16 +861,30 @@ function commit(next,msg){
 }
 $('undo').onclick=()=>{if(historyWeek.length){events=historyWeek.pop();draw();save();$('readout').textContent=hint}}
 
-function position(box,e){
+function sizeSlot(box,e){
  box.style.top=(gridY(e[1]))+'px';box.style.height=Math.max(4,gridY(e[2])-gridY(e[1]))+'px'
  box.classList.toggle('short',e[2]-e[1]<60);box.classList.toggle('tiny',e[2]-e[1]<20)
+ const height=gridY(e[2])-gridY(e[1])
+ box.classList.toggle('oneLine',height<40)
+ box.classList.toggle('twoLines',height<56)
+ box.classList.toggle('micro',height<22)
+}
+function position(box,e){
+ sizeSlot(box,e)
  box.style.setProperty('--tint',palette[e[4]][4]);box.title=describe(e)
 }
 function draw(){headerWeek();listChanges();chosen.clear();selection();stamp="";syncDay();
  $('undo').disabled=!historyWeek.length
  visibleHours=Array.from({length:24},(_,h)=>h).filter(h=>!$('hideEmpty').checked||!events.length||events.some(e=>e[1]<(h+1)*60&&e[2]>h*60))
- hours.style.height=visibleHours.length*144+'px'
- hours.innerHTML='<div>'+visibleHours.map((h,i)=>'<small style="top:'+(i*144)+'px">'+fmt(h*60)+'</small>').join('')+'</div>'+Array.from({length:7},(_,i)=>'<div class="column" data-day="'+i+'" id="day'+i+'"></div>').join('')
+ if(fitWeek&&events.length){
+  const first=Math.floor(Math.min(...events.map(e=>e[1]))/60),last=Math.ceil(Math.max(...events.map(e=>e[2]))/60)
+  const start=Math.min(first,19),stop=Math.max(last,start+5)
+  visibleHours=visibleHours.filter(h=>h>=start&&h<stop)
+ }
+ $('fitWeek').textContent=fitWeek?tr('확대 보기'):tr('한눈에 보기')
+ cal.classList.toggle('fit',fitWeek)
+ hours.style.height=visibleHours.length*hourPx+'px'
+ hours.innerHTML='<div>'+visibleHours.map((h,i)=>'<small style="top:'+(i*hourPx)+'px">'+fmt(h*60)+'</small>').join('')+'</div>'+Array.from({length:7},(_,i)=>'<div class="column" data-day="'+i+'" id="day'+i+'"></div>').join('')
  events.forEach((e,i)=>{
  const node=document.createElement('div');node.className='slot';node.dataset.index=i
  const v=once(e);node.textContent=v?v.name:e[3];node.classList.toggle("changed",!!v);const times=document.createElement('span');times.textContent=fmt(e[1])+' – '+fmt(e[2]);node.append(times)
@@ -849,7 +897,7 @@ function draw(){headerWeek();listChanges();chosen.clear();selection();stamp="";s
  node.onclick=ev=>{if(picking&&ev.target!==check)check.click()}
  node.ondblclick=()=>{if(picking||native)return;play(false);$('viewDate').value=keyFor(e);now=e[1];syncDay();$('backDesk').click();details(true)};node.append(check);node.append(grip);position(node,e);const place=v?v.place:basePlace(e);if(place){const line=document.createElement('span');line.textContent=place;node.append(line)}node.title=describe(e)+(v?tr(' · 임시 ')+v.name:'')+' · '+place;$('day'+e[0]).append(node)
  })
-
+ layoutWeek()
 }
 const snap=v=>Math.round(v/10)*10,clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 function proposed(d,day,minute){
@@ -932,7 +980,7 @@ $('checkUpdates').onclick=()=>window.webkit.messageHandlers.dayUpdates.postMessa
 $('autoUpdates').onchange=()=>window.webkit.messageHandlers.dayUpdates.postMessage('toggle')
 $('hideEmpty').onchange=()=>{draw();save()}
 $('language').onchange=()=>{save();window.webkit?.messageHandlers.dayUpdates.postMessage($('language').value)}
-function prefs(){return {desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
+function prefs(){return {fitWeek,desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
 function corner(){
  const pos=$('cornerPos').value,enabled=$('cornerOn').checked
  desk.classList.toggle('west',pos.endsWith('l'));desk.classList.toggle('north',pos.startsWith('t'))
@@ -1350,7 +1398,7 @@ function setupPickers(){
   button[aria-selected=true]{color:var(--accent);font-weight:600}
   button[aria-selected=true]:after{content:"✓"}
   button:focus-visible,button:hover{background:var(--chip)}
-  .list{max-height:240px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+  .list{scrollbar-color:var(--scroll-colors,auto);max-height:240px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
   .manual{color:var(--accent);border-bottom:1px solid var(--line);margin-bottom:3px}
   .manual:after{content:"✎"}
   .edit{padding:6px;min-width:190px}
@@ -1542,6 +1590,7 @@ aside{padding:22px 24px;display:flex;flex-direction:column;min-width:0}
 .track i,.legend i,.entry:before{background:var(--c)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .legend i{display:inline-block;border-radius:50%;width:8px;height:8px;margin-right:5px}
+*{scrollbar-color:var(--scroll-colors,auto)}
 .timeline{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);overflow:auto;max-height:448px;scrollbar-width:thin;flex:1}
 .entry{position:relative;display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:6px 2px;font-size:14px}
 .entry:before{content:"";position:absolute;left:62px;width:9px;height:9px;border:2px solid var(--card);border-radius:50%;z-index:1}
@@ -1876,7 +1925,7 @@ $('save').onclick=()=>{
  $('review').close()
  commit([...events.filter(e=>!targets.has(e[0])),...rows],'')
  selectTab('week')
- cal.scrollTop=Math.max(0,gridY(Math.min(...rows.map(r=>r[1]),540)-30))
+ if(!fitWeek)cal.scrollTop=Math.max(0,gridY(Math.min(...rows.map(r=>r[1]),540)-30))
 }
 return {render,snapshot:()=>({days:data,selected:[...selected],edited:[...edited]}),
  rename:(oldName,newName)=>{for(const c of data)if(c.subject===oldName)c.subject=newName}}
@@ -1886,6 +1935,7 @@ const school=createSchool($('school'),save)
 function schoolData(){return school.snapshot()}
 function plan(){school.render()}
 function boot(){
+ fitWeek=saved?.prefs?.fitWeek??true
  $('hideEmpty').checked=saved?.prefs?.hideEmpty??false
  $('language').value=english?'en':'ko'
  renderColors();refreshCourses()
