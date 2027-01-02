@@ -149,6 +149,7 @@ private extension NSScreen {
         let content = config.userContentController
         content.add(self,name:"dayStore")
         content.add(self,name:"dayUpdates")
+        content.add(self,name:"dayExport")
         config.websiteDataStore = .nonPersistent()
         lastSave = Schedule.read()
         readyToWrite = Schedule.storage != nil && (lastSave == nil || model.schedule.root["events"] != nil)
@@ -188,6 +189,17 @@ private extension NSScreen {
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
         guard message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.standardizedFileURL.path == Bundle.main.url(forResource:"Editor",withExtension:"html")?.standardizedFileURL.path else { return }
+        if message.name == "dayExport" {
+            guard let calendar = message.body as? String, calendar.hasPrefix("BEGIN:VCALENDAR") else { return }
+            let picker = NSSavePanel()
+            picker.nameFieldStringValue = "DayMac.ics"
+            picker.beginSheetModal(for:window) { response in
+                guard response == .OK, let url = picker.url else { return }
+                do { try calendar.write(to:url,atomically:true,encoding:.utf8) }
+                catch { self.alert(error.localizedDescription) }
+            }
+            return
+        }
         if message.name == "dayUpdates" {
             switch message.body as? String {
             case "ko": changeLanguage("ko")
