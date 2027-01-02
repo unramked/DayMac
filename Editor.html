@@ -397,6 +397,16 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 #quickLesson #qLead{background-color:var(--chip);color:inherit;width:100%;height:40px;border-radius:10px;border:1px solid var(--line);padding-left:12px}
 #permissionState{color:var(--muted);font-size:13px!important}
 #general #classLead,#general #eventLead{min-width:146px}
+#settings #tabs #weekChildren{display:grid;gap:4px;margin-left:16px;padding-left:8px;border-left:1px solid var(--line)}
+#settings #tabs #weekChildren[hidden]{display:none}
+#settings #weekTab:after{content:'›';margin-left:auto;transition:transform .15s}
+#settings #weekTab[aria-expanded=true]:after{transform:rotate(90deg)}
+#settings #tabs #weekChildren button{font-size:14px!important;padding:6px;gap:6px}
+#widgetDialog{width:min(820px,94vw);max-width:94vw;max-height:92vh;overflow:auto;background:var(--paper);color:inherit}
+.widgetHead{display:flex;align-items:center;justify-content:space-between}
+#widgetDone{background:#2876ef;color:white;border-radius:8px}
+#quickLesson .lessonTime{width:100%;display:flex;align-items:center;justify-content:space-between;height:42px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#quickLesson .lessonTime:after{content:'⌄';color:var(--muted)}
 </style>
 <main id="desktopDemo"><header><h1>DayMac</h1><nav><button id="openSettings">시간표</button><button id="theme">다크 모드</button><button id="compact">원만 표시</button><button id="pin">모서리 열기</button></nav></header>
 <div id="desk"><div class="bar"><div class="finder">Finder　파일　편집 <span class="optional">　보기　이동　윈도우</span></div><div class="notch">♪ <span>ıllı</span></div><div class="status"><button class="pill" id="pill" aria-label="일정 상세 정보" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><circle cx="12" cy="12" r="10" stroke="#514e56"/><circle id="ring" cx="12" cy="12" r="10" stroke="var(--accent)" pathLength="100" stroke-linecap="round" transform="rotate(-90 12 12)"/></g><text id="minutesLabel" x="12" y="15.7" text-anchor="middle">32</text></svg><b id="subject"></b><span id="left"></span></button><span class="optional">한　 83%</span><div class="battery"></div><time id="clock"></time></div></div>
@@ -407,7 +417,7 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <div class="track" id="dayTrack" role="img"></div><div id="remaining"></div></section>
 <div id="fan"><svg id="arcs" viewBox="0 0 248 248" fill="none" stroke-linecap="round"></svg><div class="info"><small id="range"></small><h2 id="title"></h2><div id="count"><strong id="mins"></strong><b> 분</b></div><p id="place"></p><div id="next"></div></div></div><button id="hot" aria-label="모서리 위젯 열기"></button></div>
 <footer><input aria-label="날짜" type="date" id="viewDate"><button id="real">현재 시각</button><button id="play">재생</button><input type="range" id="seek" min="0" max="1439.99" step=".01" aria-label="시간"><button id="replay">펼침 다시 보기</button></footer><div id="list"></div>
-</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="desktopTab"><i>▣</i>바탕화면 위젯</button><button id="weekTab"><i>▦</i>시간표</button><button id="plannerTab"><i>▤</i>캘린더</button><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button><button id="changesTab"><i>◷</i>임시 시간표</button></div></aside>
+</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="weekTab" aria-controls="weekChildren" aria-expanded="false"><i>▦</i>시간표</button><div id="weekChildren" hidden><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button></div><button id="plannerTab"><i>▤</i>캘린더</button><button id="changesTab"><i>◷</i>임시 시간표</button></div></aside>
 <div id="pane"><div id="updateNotice" hidden role="status"><strong></strong><button id="viewUpdate" class="blue"></button></div><div class="row"><h2 id="paneTitle">시간표</h2><nav id="weekNav"><button id="prev" aria-label="지난주">‹</button><b id="period"></b><button id="forward" aria-label="다음 주">›</button><button id="today">이번 주</button></nav></div>
 <section id="school" hidden></section>
 <section id="library" hidden>
@@ -436,7 +446,7 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 </dialog>
 <div id="courses"></div>
 </section>
-<section id="changes" hidden></section><div id="planner" hidden></div><div id="desktop" hidden></div><div id="general" hidden>
+<section id="changes" hidden></section><div id="planner" hidden></div><div id="general" hidden>
 <h3>언어 및 화면</h3><section>
 <label>언어<select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label>
 <label>다크 모드<input type="checkbox" id="night"></label>
@@ -445,6 +455,9 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <label>수업 시작 전<select id="classLead"></select></label>
 <label>캘린더 일정 전<select id="eventLead"></select></label>
 <div class="updateLine"><span id="permissionState"></span><button id="permissionButton" hidden>알림 허용</button></div>
+</section><h3>바탕화면 위젯</h3><section>
+<label>바탕화면에 위젯 표시<input id="widgetEnabled" type="checkbox"></label>
+<div class="updateLine" id="widgetActions" hidden><button id="configureWidget">위젯 설정</button></div>
 </section><h3>메뉴 막대 및 모서리</h3><section>
 <label>메뉴 막대에 과목명 표시<input type="checkbox" id="showName"></label>
 <label>시간바 네온 효과<input type="checkbox" id="neon"></label><label>모서리 위젯<input type="checkbox" id="cornerOn" checked></label><label>표시 위치<select id="cornerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select></label></section>
@@ -470,10 +483,11 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 #quickLesson .actions{display:flex;gap:8px;justify-content:flex-end}
 #quickLesson .actions button:first-child{margin-right:auto}
 </style>
+<dialog id="widgetDialog"><div class="widgetHead"><h2>바탕화면 위젯</h2><button class="blue" id="widgetDone">완료</button></div><div id="desktop"></div></dialog>
 <dialog id="quickLesson"><h2 id="quickTitle"></h2><div id="quickPicks"></div>
 <label for="qName">과목</label><input id="qName" placeholder="과목 선택 또는 새 이름 입력" maxlength="24">
 <label>반복 요일</label><div class="qrow" id="quickDays"></div>
-<div class="qrow"><div><label for="qStart">시작</label><input id="qStart" type="time"></div><div><label for="qEnd">종료</label><input id="qEnd" type="text" placeholder="HH:MM"></div></div>
+<div class="qrow"><div><label for="qStart">시작</label><input id="qStart" type="hidden"><button id="qStartPick" class="lessonTime"></button></div><div><label for="qEnd">종료</label><input id="qEnd" type="hidden"><button id="qEndPick" class="lessonTime"></button></div></div>
 <label for="qRoom">장소</label><input id="qRoom" placeholder="선택 사항"><label for="qLead">알림</label><select id="qLead"></select><div id="errQ"></div>
 <div class="actions"><button id="dropQ">삭제</button><button id="cancelQ">취소</button><button id="saveQ">저장</button></div></dialog>
 <template id="plannerTemplate"><style>
@@ -590,6 +604,7 @@ form .timePick:after{content:"⌄";float:right;opacity:.6}
 <script>
 const english=window.dayLanguage==="en"
 const translations={
+ '바탕화면에 위젯 표시':'Show desktop widget','위젯 설정':'Configure widget',
  '알림':'Notifications','수업 시작 전':'Classes','캘린더 일정 전':'Calendar events',
  '캘린더':'Calendar',
  '확대 보기':'Zoom in','한눈에 보기':'Fit week',
@@ -962,18 +977,31 @@ settings.addEventListener('pointerdown',e=>{if(!$('boxMenu').contains(e.target))
 cal.onscroll=()=>{$('boxMenu').hidden=true}
 const hint=english?'Click an empty time to add a class or a class to edit.':'빈칸을 눌러 수업 추가 · 수업을 눌러 수정'
 function selectWeek(){selectTab('week')}
-function selectTab(id){if(picking)setPicking(false);
+function expandWeek(open){
+ $('weekChildren').hidden=!open
+ $('weekTab').setAttribute('aria-expanded',String(open))
+}
+function selectTab(id){
+ if(id==='desktop'){selectTab('general');openWidget();return}
+ if($('widgetDialog').open)$('widgetDialog').close()
+ if(id==='school'||id==='library')expandWeek(true)
+ else if(id!=='week')expandWeek(false)
+ if(picking)setPicking(false);
  tab=id
- const labels={planner:tr('캘린더'),desktop:tr('바탕화면 위젯'),school:tr('시간 설정'),library:tr('과목 관리'),general:tr('일반'),week:tr('시간표'),changes:tr('임시 시간표'),}
+ const labels={planner:tr('캘린더'),school:tr('시간 설정'),library:tr('과목 관리'),general:tr('일반'),week:tr('시간표'),changes:tr('임시 시간표'),}
  Object.keys(labels).forEach(k=>$(k+'Tab').classList.toggle('selected',id===k))
  $('paneTitle').textContent=labels[id];$('weekly').hidden=id!=='week'
- $('planner').hidden=id!=='planner';$('desktop').hidden=id!=='desktop';$('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
+ $('planner').hidden=id!=='planner';$('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
  $('readout').textContent=hint
  if(id==='week')layoutWeek()
  if(id==='week'&&!fitWeek)cal.scrollTop=Math.max(0,gridY(Math.min(540,...events.map(e=>e[1]))-30))
  listChanges()
 }
-for(const id of ['week','changes','general','school','library','desktop','planner'])$(id+'Tab').onclick=()=>selectTab(id)
+for(const id of ['week','changes','general','school','library','planner'])$(id+'Tab').onclick=()=>selectTab(id)
+$('weekTab').onclick=()=>{
+ if(tab==='week')expandWeek($('weekChildren').hidden)
+ else{expandWeek(false);selectTab('week')}
+}
 function shiftWeek(n){offset=n;draw();$('readout').textContent=hint}
 $('prev').onclick=()=>shiftWeek(offset-1);$('forward').onclick=()=>shiftWeek(offset+1);$('today').onclick=()=>shiftWeek(0)
 let visibleHours=[],hourPx=144,fitWeek=true
@@ -1129,6 +1157,7 @@ function quickEdit(index=-1,day=1,start=960,end=null){
  $('quickTitle').textContent=row?(english?'Edit class':'수업 수정'):(english?'Add class':'수업 추가')
  $('qName').value=row?.[3]||'';$('qRoom').value=row?basePlace(row):''
  $('qStart').value=fmt(row?.[1]??start);$('qEnd').value=fmt(row?.[2]??end??Math.min(1440,start+(schoolData().days[day].duration||50),...events.filter(e=>e[0]===day&&e[1]>start).map(e=>e[1])))
+ updateLessonTimes()
  $('quickPicks').replaceChildren()
  for(const [name,room,color] of catalog){
   const b=document.createElement('button');b.textContent=name;b.style.setProperty('--c',palette[color][4])
@@ -1152,7 +1181,7 @@ $('dropQ').onclick=()=>{
  commit(events.filter((_,i)=>i!==qi),'');$('quickLesson').close()
 }
 $('saveQ').onclick=()=>{
- const name=$('qName').value.trim(),room=$('qRoom').value.trim(),a=$('qStart').valueAsNumber/60000,b=parseEnd($('qEnd').value)
+ const name=$('qName').value.trim(),room=$('qRoom').value.trim(),a=parseEnd($('qStart').value),b=parseEnd($('qEnd').value)
  if(!name||!qd.size||!(b>=a+10))return $('errQ').textContent=(english?'Check the course, weekdays and minimum 10-minute duration.':'과목, 요일과 10분 이상의 시간을 확인해 주세요.')
  const c=catalog.find(c=>c[0]===name)||[name,room,5+catalog.length%7]
  const rows=[...qd].map(d=>[d,a,b,name,c[2],room])
@@ -1247,7 +1276,26 @@ try{saved=window.initialSchedule||JSON.parse(localStorage.getItem('day.editor.v2
  }else Object.assign(basePlaces,saved.places||{})
  for(const hex of saved.customColors||[])appendColor(hex)}}catch{}
 const desktop={design:0,size:1,pos:0,theme:0,alpha:32,enabled:false,neon:saved?.prefs?.neon??false,...saved?.prefs?.desktop}
+function openWidget(){
+ const dialog=$('widgetDialog')
+ if(desktop.enabled&&!dialog.open)dialog.showModal()
+}
 function setupDesktop(){
+ const toggle=$('widgetEnabled')
+ toggle.checked=desktop.enabled
+ $('widgetActions').hidden=!desktop.enabled
+ $('configureWidget').onclick=openWidget
+ $('widgetDone').onclick=()=>$('widgetDialog').close()
+ if(english){
+  $('widgetDone').textContent='Done'
+  $('widgetDialog').querySelector('h2').textContent='Desktop widget'
+ }
+ toggle.onchange=()=>{
+  desktop.enabled=toggle.checked
+  $('widgetActions').hidden=!desktop.enabled
+  refresh();save()
+  if(desktop.enabled)openWidget()
+ }
  const root=$('desktop').attachShadow({mode:'open'})
  const L=(ko,en)=>english?en:ko
  const names=L(['현재와 다음','카운트다운','한 줄 요약','시간순 일정','두 과목 비교','하루 시간표'],['Now and next','Countdown','Compact','Agenda','Side by side','Full day'])
@@ -1303,13 +1351,13 @@ function setupDesktop(){
  #move:disabled{opacity:.45;cursor:default}
  #moveHint{text-align:right;padding:0 16px 8px;color:var(--muted);font-size:13px}
  output{width:40px}
- </style><label class="row enable">${L('바탕화면에 위젯 표시','Show desktop widget')}<input type="checkbox" id="enabled"></label>
+ </style>
  <div class="grid">${names.map((name,i)=>'<button class="tile" aria-label="'+name+'"><div class="preview" aria-hidden="true"><div class="card s'+i+'">'+cards[i]+'</div></div>'+name+'</button>').join('')}</div>
  <div class="settings"><div class="row">${L('크기','Size')}<div id="size" class="group"></div><button id="move">${L('위치 편집','Edit position')}</button></div>
  <div id="moveHint">${L('드래그를 놓으면 저장 · Esc로 취소','Drop to save · Esc to cancel')}</div>
  <div class="row">${L('테마','Theme')}<div id="theme" class="group"></div><label>${L('투명도','Transparency')}<input type="range" min="0" max="75" id="alpha"><output></output></label><label>${L('네온 효과','Neon')}<input type="checkbox" id="neon"></label></div></div>`
  const get=q=>root.querySelector(q),grid=get('.grid')
- get('#move').onclick=()=>window.webkit?.messageHandlers.dayUpdates?.postMessage('editDesktop')
+ get('#move').onclick=()=>{$('widgetDialog').close();window.webkit?.messageHandlers.dayUpdates?.postMessage('editDesktop')}
  function refresh(){
   get('#move').disabled=!desktop.enabled
   get('#moveHint').hidden=!desktop.enabled
@@ -1333,7 +1381,7 @@ function setupDesktop(){
    get('#'+key).append(b);bind(b,key,i)
   })
  }
- for(const key of ['enabled','neon','alpha']){
+ for(const key of ['neon','alpha']){
   const el=get('#'+key),prop=key==='alpha'?'value':'checked'
   el[prop]=desktop[key]
   el.oninput=()=>{desktop[key]=key==='alpha'?+el.value:el.checked;refresh()}
@@ -1346,7 +1394,7 @@ function setupDesktop(){
 let calendarCategories=saved?.calendarCategories??null
 let calendarEvents=saved?.calendarEvents??[]
 function reminderOptions(field,value,group){
- const label=n=>n===-1?(english?'Off':'끔'):n===0?(english?'At start':'시작 시각'):n+(english?' min before':'분 전')
+ const label=n=>n===-1?(english?'Off':'끔'):n===0?(english?'At start':'직전'):n===60?(english?'1 hour before':'1시간 전'):n+(english?' min before':'분 전')
  field.replaceChildren()
  const inherited=value===-2
  const off=group&&+$(group).value===-1
@@ -1354,7 +1402,8 @@ function reminderOptions(field,value,group){
  if(off&&value===-2)value=-1
  field.dataset.inherits=String(!!off&&inherited)
  if(group)field.onchange=()=>{field.dataset.inherits='false'}
- for(const n of [-1,0,5,10,15,20,30,45,60,90,120,1440])field.add(new Option(label(n),n))
+ field.presets=[-1,0,5,10,30,60]
+ for(const n of field.presets)field.add(new Option(label(n),n))
  ensureOption(field,value,label(value))
  field.value=String(value)
  enableNumber(field,0,1440,label)
@@ -1807,7 +1856,7 @@ function setupPickers(){
    const list=document.createElement('div');list.className='list';list.setAttribute('role','listbox')
    menu.append(list)
    for(const option of field.options){
-    if(option.hidden||option.disabled)continue
+    if(option.hidden||option.disabled||field.presets&&option.value!=="-2"&&!field.presets.includes(+option.value))continue
     const b=document.createElement('button')
     b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',option.selected)
     b.textContent=option.text;b.onclick=()=>choose(option.value);list.append(b)
@@ -2335,6 +2384,89 @@ function boot(){
 
 $('neon').checked=saved?.prefs?.neon??false
 $('neon').onchange=()=>save()
+function makeWheels($,local,allowMidnight=false){
+ const pad=n=>String(n).padStart(2,'0')
+ return ['#wheelHour','#wheelMin'].map((id,j)=>{
+ const el=$(id),count=j?60:allowMidnight?25:24
+ el.setAttribute('aria-label',j?local('분','Minute'):local('시','Hour'))
+ el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',count-1)
+ el.innerHTML=Array.from({length:count},(_,i)=>'<div data-value="'+i+'">'+pad(i)+'</div>').join('')
+ el.read=()=>Math.min(count-1,Math.max(0,Math.round(el.scrollTop/40)))
+ el.mark=()=>{
+  const v=el.read()
+  el.setAttribute('aria-valuenow',v)
+  el.querySelector('.current')?.classList.remove('current')
+  el.children[v].classList.add('current')
+ }
+ el.go=n=>{el.scrollTop=Math.max(0,Math.min(count-1,n))*40;el.mark()}
+ el.onscroll=el.mark
+ el.onclick=e=>{if(e.target.dataset.value!=null)el.go(+e.target.dataset.value)}
+ el.onkeydown=e=>{
+  const delta={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5,Home:-60,End:60}[e.key]
+  if(delta!=null){e.preventDefault();el.go(el.read()+delta)}
+ }
+ return el
+})
+}
+function updateLessonTimes(){
+ for(const id of ['qStart','qEnd'])$(id+'Pick').textContent=$(id).value
+}
+function setupLessonClock(){
+ const box=document.createElement('div')
+ box.id='lessonClock'
+ $('quickLesson').append(box)
+ const root=box.attachShadow({mode:'open'})
+ const template=$('plannerTemplate').content.querySelector('#whenPicker')
+ const picker=template.cloneNode(true)
+ root.append(template.nextElementSibling.cloneNode(true),picker)
+ const find=q=>root.querySelector(q)
+ find('#datePane').remove()
+ const style=document.createElement('style')
+ style.textContent=`
+ *{box-sizing:border-box}dialog{background:var(--paper);color:inherit;border:none;border-radius:20px;box-shadow:0 16px 48px #0003}
+ h2{font-size:20px;margin:0}footer{display:flex;gap:8px;margin-top:16px;justify-content:end}
+ button{font:inherit;padding:9px 16px;border-radius:9px;border:0;background:var(--chip);color:inherit;cursor:pointer}
+ .primary{background:#2876ef;color:white}small{display:block;color:var(--muted);text-align:center}
+ `
+ root.append(style)
+ const L=(ko,en)=>english?en:ko
+ const wheels=makeWheels(find,L,true),[h,m]=wheels
+ let target
+ function check(){
+  const midnight=h.read()===24
+  if(midnight)m.go(0)
+  m.style.pointerEvents=midnight?'none':''
+  m.setAttribute('aria-disabled',String(midnight))
+  m.tabIndex=midnight?-1:0
+ }
+ h.addEventListener('scroll',check)
+ for(const id of ['qStart','qEnd']){
+  $(id+'Pick').onclick=()=>{
+   target=id
+   const start=id==='qStart'
+   find('#whenTitle').textContent=start?L('시작 시각','Start time'):L('종료 시각','End time')
+   h.children[24].hidden=start
+   h.setAttribute('aria-valuemax',start?23:24)
+   picker.showModal()
+   $(id).value.split(':').forEach((v,j)=>wheels[j].go(+v))
+   check();h.focus({preventScroll:true})
+  }
+ }
+ find('#whenCancel').textContent=L('취소','Cancel')
+ find('#whenCancel').onclick=()=>picker.close()
+ find('#whenDone').textContent=L('확인','Done')
+ find('#whenDone').onclick=()=>{
+  check()
+  const minute=h.read()*60+m.read()
+  $(target).value=fmt(minute)
+  if(target==='qStart'&&minute>=parseEnd($('qEnd').value)){
+   const day=[...qd][0]??1
+   $('qEnd').value=fmt(Math.min(1440,minute+(schoolData().days[day].duration||50)))
+  }
+  updateLessonTimes();picker.close()
+ }
+ picker.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.wheel')){e.preventDefault();find('#whenDone').click()}}
+}
 function mountPlanner(){
  const host=document.getElementById('planner'),root=host.attachShadow({mode:'open'})
  root.append(document.getElementById('plannerTemplate').content.cloneNode(true))
@@ -2567,27 +2699,7 @@ for(const step of [-1,1])$(step<0?'#beforeMonth':'#afterMonth').onclick=()=>{
  const d=date(pageMonth);d.setMonth(d.getMonth()+step);pageMonth=key(d);paintDates()
 }
 $('#rangeToday').onclick=()=>{pageMonth=month(key(new Date()));paintDates()}
-const wheels=['#wheelHour','#wheelMin'].map((id,j)=>{
- const el=$(id),count=j?60:24
- el.setAttribute('aria-label',j?local('분','Minute'):local('시','Hour'))
- el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',count-1)
- el.innerHTML=Array.from({length:count},(_,i)=>'<div data-value="'+i+'">'+pad(i)+'</div>').join('')
- el.read=()=>Math.min(count-1,Math.max(0,Math.round(el.scrollTop/40)))
- el.mark=()=>{
-  const v=el.read()
-  el.setAttribute('aria-valuenow',v)
-  el.querySelector('.current')?.classList.remove('current')
-  el.children[v].classList.add('current')
- }
- el.go=n=>{el.scrollTop=Math.max(0,Math.min(count-1,n))*40;el.mark()}
- el.onscroll=el.mark
- el.onclick=e=>{if(e.target.dataset.value!=null)el.go(+e.target.dataset.value)}
- el.onkeydown=e=>{
-  const delta={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5,Home:-60,End:60}[e.key]
-  if(delta!=null){e.preventDefault();el.go(el.read()+delta)}
- }
- return el
-})
+const wheels=makeWheels($,local)
 function openClock(id){
  clockTarget=id
  $('#datePane').hidden=true;$('#clockPane').hidden=false
@@ -2737,6 +2849,7 @@ render()
 
 }
 setupReminders()
+setupLessonClock()
 mountPlanner()
 setupDesktop()
 boot()
