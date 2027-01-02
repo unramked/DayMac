@@ -84,11 +84,20 @@ PY
     asset="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/DayMac.dmg"
     length="$(stat -f%z dist/DayMac.dmg)"
     signature="$(cat "$RUNNER_TEMP/DaySignature")"
+    description="$(python3 - "notes/$tag.md" <<'PY'
+import html,sys,pathlib
+path=pathlib.Path(sys.argv[1])
+text=path.read_text(encoding="utf-8").split("## 변경 사항")[-1] if path.exists() else ""
+items=[html.escape(line[2:]) for line in text.splitlines() if line.startswith("- ")]
+print("<ul>"+"".join("<li>"+item+"</li>" for item in items)+"</ul>" if items else "")
+PY
+)"
     cat > dist/appcast.xml <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
 <channel><title>DayMac</title><daymacKey>$DAY_KEY</daymacKey><item>
 <title>DayMac $version</title><sparkle:version>$build</sparkle:version>
+<description><![CDATA[$description]]></description>
 <sparkle:shortVersionString>$version</sparkle:shortVersionString>
 <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
 <enclosure url="$asset" length="$length" type="application/octet-stream" sparkle:edSignature="$signature" />

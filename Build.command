@@ -17,6 +17,8 @@ fi
 xcodebuild "${args[@]}" build
 app="$PWD/.build/Build/Products/Release/DayMac.app"
 test -f "$app/Contents/Resources/Editor.html"
+version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+test -s "$app/Contents/Resources/notes/v$version.md"
 icon="$(plutil -extract CFBundleIconFile raw "$app/Contents/Info.plist")"
 cmp assets/DayMac.icns "$app/Contents/Resources/$icon"
 iconutil -c iconset "$app/Contents/Resources/$icon" -o "$PWD/.build/DayMac.iconset"

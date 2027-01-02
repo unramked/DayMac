@@ -91,7 +91,8 @@ import Sparkle
         web.uiDelegate = self
         web.navigationDelegate = self
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1248,height:800),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title = "DayMac " + appVersion
+        window.title = "DayMac"
+        window.titleVisibility = .hidden
         window.minSize = NSSize(width:928,height:600)
         window.isReleasedWhenClosed = false
         window.contentView = web
@@ -112,7 +113,7 @@ import Sparkle
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message:String, initiatedByFrame frame:WKFrameInfo, completionHandler:@escaping (Bool)->Void) {
         let a = NSAlert()
         a.messageText = message
-        a.addButton(withTitle:message.contains("삭제") ? "삭제" : "교체")
+        a.addButton(withTitle:message.contains("저장할까요") ? "저장" : (message.contains("삭제") ? "삭제" : "교체"))
         a.addButton(withTitle:"취소")
         a.beginSheetModal(for:window) { completionHandler($0 == .alertFirstButtonReturn) }
     }
@@ -247,7 +248,20 @@ extension DayApp {
               url.hasPrefix("https://"), let key = Bundle.main.object(forInfoDictionaryKey:"SUPublicEDKey") as? String,
               Data(base64Encoded:key)?.count == 32 else { return }
         let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey:"DayMacLastRunVersion")
+        defaults.set(appVersion,forKey:"DayMacLastRunVersion")
         if defaults.bool(forKey:"DayMacDidChooseUpdates") {
+            if previous != appVersion,
+               let url = Bundle.main.url(forResource:"v" + appVersion,withExtension:"md",subdirectory:"notes"),
+               let raw = try? String(contentsOf:url,encoding:.utf8),
+               let changes = raw.components(separatedBy:"## 변경 사항").last {
+                let notice = NSAlert()
+                notice.messageText = "DayMac " + appVersion + " 업데이트 완료"
+                notice.informativeText = changes.trimmingCharacters(in:.whitespacesAndNewlines)
+                notice.addButton(withTitle:"확인")
+                notice.beginSheetModal(for:window) { [weak self] _ in self?.startUpdates() }
+                return
+            }
             startUpdates()
             return
         }
