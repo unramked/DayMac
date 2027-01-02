@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 command -v xcodegen >/dev/null || { echo "XcodeGen 설치 필요: brew install xcodegen"; exit 1; }
 xcodebuild -version
+cat Shared/Schedule.swift Tests/DisplaySources.swift | xcrun swift -
 xcodegen generate
 args=("ARCHS=arm64 x86_64" ONLY_ACTIVE_ARCH=NO -project DayMac.xcodeproj -scheme DayMac -configuration Release -destination "generic/platform=macOS" -derivedDataPath "$PWD/.build" "DAY_BUNDLE=${DAY_BUNDLE:-studio.local.DayMac}")
 if [[ -n "${DAY_TEAM:-}" ]]; then

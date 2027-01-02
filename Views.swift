@@ -4,13 +4,40 @@ import AppKit
 final class StateModel: ObservableObject {
     @Published var moment: Moment
     @Published var visible = false
-    var schedule: Schedule
+    var schedule: Schedule { didSet { cachedDay = nil } }
+    private var cachedDay: Date?
+    private var zone = ""
+    private var agenda:[Lesson] = []
+    private(set) var cornerMoment: Moment
+    private(set) var desktopMoment: Moment
     init() {
         let stored = Schedule()
         schedule = stored
-        moment = stored.snapshot(Date())
+        let initial = stored.snapshot(Date())
+        moment = initial
+        cornerMoment = initial
+        desktopMoment = initial
+        refresh()
     }
-    func refresh() { moment = schedule.snapshot(Date()) }
+    func refresh() {
+        let now = Date(), today = Schedule.calendar.startOfDay(for:now)
+        let menu = schedule.source("menuSource"), corner = schedule.source("cornerSource"), desk = schedule.source("desktopSource")
+        if cachedDay != today || zone != TimeZone.current.identifier {
+            cachedDay = today
+            zone = TimeZone.current.identifier
+            agenda = [menu,corner,desk].allSatisfy { $0 == .timetable } ? [] : schedule.calendarAgenda(now)
+        }
+        var snapshots:[Schedule.Source:Moment] = [:]
+        func make(_ source:Schedule.Source) -> Moment {
+            if let cached = snapshots[source] { return cached }
+            let value = schedule.snapshot(now,source:source,agenda:agenda)
+            snapshots[source] = value
+            return value
+        }
+        cornerMoment = make(corner)
+        desktopMoment = make(desk)
+        moment = make(menu)
+    }
 }
 struct Detail: View {
     @ObservedObject var model: StateModel
@@ -22,13 +49,13 @@ struct Detail: View {
                     Text(m.current?.temporary == true ? m.tr("임시 일정","Override") : m.tr("현재 일정","Now")).foregroundStyle(m.color)
                     Text(m.title).bold()
                     Text(m.current?.room ?? "").foregroundStyle(.secondary)
-                    Text(m.current?.time ?? m.breakTime ?? "").foregroundStyle(.secondary)
+                    Text(m.current?.displayTime(m.english) ?? m.breakTime ?? "").foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading)
                 VStack(alignment:.trailing,spacing:8) {
                     Text(m.nextLabel).foregroundStyle(m.next?.color ?? .secondary)
                     Text(m.next?.title ?? m.tr("없음","None")).bold()
                     Text(m.next?.room ?? "").foregroundStyle(.secondary)
-                    Text(m.next?.time ?? "").foregroundStyle(.secondary)
+                    Text(m.next?.displayTime(m.english) ?? "").foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.trailing)
             }.lineLimit(1).minimumScaleFactor(0.75)
             GeometryReader { proxy in
@@ -60,7 +87,7 @@ struct Wedge: View {
     var west: Bool { corner.hasSuffix("l") }
     var north: Bool { corner.hasPrefix("t") }
     var body: some View {
-        let m = model.moment
+        let m = model.cornerMoment
         let origin = UnitPoint(x:west ? 0 : 1,y:north ? 0 : 1)
         ZStack {
             ZStack {
@@ -84,7 +111,7 @@ struct Wedge: View {
              .animation(.easeInOut(duration:0.4),value:m.current?.id)
             VStack(spacing:4) {
                 if north { next(m) }
-                Text(m.current?.time ?? m.title).foregroundStyle(.secondary)
+                Text(m.current?.displayTime(m.english) ?? m.title).foregroundStyle(.secondary)
                 Text(m.title).bold()
                 if m.until != nil { Text(m.minutes+m.tr("분"," min")).font(.system(size:32,weight:.bold)).foregroundStyle(m.color) }
                 Text(m.current?.room ?? (m.sameDay ? m.tr("시작까지","Starts in") : "")).foregroundStyle(.secondary)
@@ -138,11 +165,13 @@ struct DesktopOptions: Equatable {
 struct DesktopCard: View {
     @ObservedObject var model: StateModel
     let options: DesktopOptions
-    private var m: Moment { model.moment }
+    private var m: Moment { model.desktopMoment }
     private var tint: Color { m.current?.color ?? m.next?.color ?? .secondary }
     private var glow: Color { options.neon ? tint.opacity(0.85) : .clear }
     private var period: String {
-        guard let c = m.current, let i = m.day.firstIndex(where: { $0.id == c.id }) else { return m.title }
+        guard let c = m.current else { return m.title }
+        if c.id < 0 { return c.allDay ? m.tr("종일","All day") : m.tr("캘린더","Calendar") }
+        guard let i = m.day.filter({ $0.id >= 0 }).firstIndex(where: { $0.id == c.id }) else { return m.title }
         return m.tr("\(i+1)교시","Period \(i+1)")
     }
     private var heading: some View {
@@ -178,7 +207,7 @@ struct DesktopCard: View {
             if let n = m.next {
                 Text(n.title).bold().foregroundStyle(n.color)
                 Spacer()
-                Text(Schedule.clock(n.start))
+                Text(n.allDay ? m.tr("종일","All day") : Schedule.clock(n.start))
                 Text(n.room).foregroundStyle(.secondary)
             } else { Text("–") }
         }
@@ -199,7 +228,7 @@ struct DesktopCard: View {
         VStack(alignment:.leading,spacing:6) {
             Text(label).foregroundStyle(item?.color ?? .secondary).bold()
             Text(title).font(.title2.bold())
-            Text(item?.time ?? "–")
+            Text(item?.displayTime(m.english) ?? "–")
             Text(item?.room ?? "").foregroundStyle(.secondary)
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
@@ -208,7 +237,7 @@ struct DesktopCard: View {
             heading
             ForEach(Array(m.day.filter { $0.end > m.date }.prefix(4))) { item in
                 HStack {
-                    Text(Schedule.clock(item.start)).monospacedDigit()
+                    Text(item.allDay ? m.tr("종일","All day") : Schedule.clock(item.start)).monospacedDigit()
                     Circle().fill(item.color).frame(width:8,height:8)
                     Text(item.title).bold()
                     Spacer()
@@ -227,7 +256,7 @@ struct DesktopCard: View {
             ForEach(Array(m.day.dropFirst(start).prefix(14))) { item in
                 let selected = item.id == m.current?.id
                 VStack(spacing:3) {
-                    Text(Schedule.clock(item.start)).font(.caption2)
+                    Text(item.allDay ? m.tr("종일","All day") : Schedule.clock(item.start)).font(.caption2)
                     Text(item.title).bold()
                 }.frame(maxWidth:.infinity).frame(height:m.day.count > 7 ? 42 : 78)
                 .background(item.color.opacity(selected ? 0.85 : 0.24),in:RoundedRectangle(cornerRadius:9))
@@ -267,7 +296,7 @@ struct DesktopCard: View {
             HStack {
                 VStack(alignment:.leading,spacing:3) {
                     Text(m.title).font(.title2.bold())
-                    if let c = m.current { Text(options.style == 0 ? c.time + "  " + c.room : c.room).foregroundStyle(.secondary) }
+                    if let c = m.current { Text(options.style == 0 ? c.displayTime(m.english) + "  " + c.room : c.room).foregroundStyle(.secondary) }
                 }
                 Spacer()
                 Text(m.remaining).font(.system(size:options.style == 2 ? 15 : 18,weight:.bold)).foregroundStyle(tint)

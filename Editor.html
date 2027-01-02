@@ -407,6 +407,7 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 #widgetDone{background:#2876ef;color:white;border-radius:8px}
 #quickLesson .lessonTime{width:100%;display:flex;align-items:center;justify-content:space-between;height:42px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 #quickLesson .lessonTime:after{content:'⌄';color:var(--muted)}
+#settings #displaySources select{width:184px;max-width:55%;height:36px;text-align:left}
 </style>
 <main id="desktopDemo"><header><h1>DayMac</h1><nav><button id="openSettings">시간표</button><button id="theme">다크 모드</button><button id="compact">원만 표시</button><button id="pin">모서리 열기</button></nav></header>
 <div id="desk"><div class="bar"><div class="finder">Finder　파일　편집 <span class="optional">　보기　이동　윈도우</span></div><div class="notch">♪ <span>ıllı</span></div><div class="status"><button class="pill" id="pill" aria-label="일정 상세 정보" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><circle cx="12" cy="12" r="10" stroke="#514e56"/><circle id="ring" cx="12" cy="12" r="10" stroke="var(--accent)" pathLength="100" stroke-linecap="round" transform="rotate(-90 12 12)"/></g><text id="minutesLabel" x="12" y="15.7" text-anchor="middle">32</text></svg><b id="subject"></b><span id="left"></span></button><span class="optional">한　 83%</span><div class="battery"></div><time id="clock"></time></div></div>
@@ -417,7 +418,7 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <div class="track" id="dayTrack" role="img"></div><div id="remaining"></div></section>
 <div id="fan"><svg id="arcs" viewBox="0 0 248 248" fill="none" stroke-linecap="round"></svg><div class="info"><small id="range"></small><h2 id="title"></h2><div id="count"><strong id="mins"></strong><b> 분</b></div><p id="place"></p><div id="next"></div></div></div><button id="hot" aria-label="모서리 위젯 열기"></button></div>
 <footer><input aria-label="날짜" type="date" id="viewDate"><button id="real">현재 시각</button><button id="play">재생</button><input type="range" id="seek" min="0" max="1439.99" step=".01" aria-label="시간"><button id="replay">펼침 다시 보기</button></footer><div id="list"></div>
-</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="weekTab" aria-controls="weekChildren" aria-expanded="false"><i>▦</i>시간표</button><div id="weekChildren" hidden><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button></div><button id="plannerTab"><i>▤</i>캘린더</button><button id="changesTab"><i>◷</i>임시 시간표</button></div></aside>
+</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="weekTab" aria-controls="weekChildren" aria-expanded="false"><i>▦</i>시간표</button><div id="weekChildren" hidden><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button><button id="changesTab"><i>◷</i>임시 시간표</button></div><button id="plannerTab"><i>▤</i>캘린더</button></div></aside>
 <div id="pane"><div id="updateNotice" hidden role="status"><strong></strong><button id="viewUpdate" class="blue"></button></div><div class="row"><h2 id="paneTitle">시간표</h2><nav id="weekNav"><button id="prev" aria-label="지난주">‹</button><b id="period"></b><button id="forward" aria-label="다음 주">›</button><button id="today">이번 주</button></nav></div>
 <section id="school" hidden></section>
 <section id="library" hidden>
@@ -455,11 +456,15 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <label>수업 시작 전<select id="classLead"></select></label>
 <label>캘린더 일정 전<select id="eventLead"></select></label>
 <div class="updateLine"><span id="permissionState"></span><button id="permissionButton" hidden>알림 허용</button></div>
+</section><h3>표시할 일정</h3><section id="displaySources">
+<label>메뉴 막대<select id="menuSource"></select></label>
+<label>모서리<select id="cornerSource"></select></label>
+<label>바탕화면 위젯<select id="desktopSource"></select></label>
 </section><h3>바탕화면 위젯</h3><section>
 <label>바탕화면에 위젯 표시<input id="widgetEnabled" type="checkbox"></label>
 <div class="updateLine" id="widgetActions" hidden><button id="configureWidget">위젯 설정</button></div>
 </section><h3>메뉴 막대 및 모서리</h3><section>
-<label>메뉴 막대에 과목명 표시<input type="checkbox" id="showName"></label>
+<label>메뉴 막대에 일정 이름 표시<input type="checkbox" id="showName"></label>
 <label>시간바 네온 효과<input type="checkbox" id="neon"></label><label>모서리 위젯<input type="checkbox" id="cornerOn" checked></label><label>표시 위치<select id="cornerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select></label></section>
 <h3>업데이트</h3><section id="updateOptions" hidden>
 <div class="updateLine"><strong id="installedVersion">DayMac</strong><button id="checkUpdates" class="blue">업데이트 확인…</button></div>
@@ -604,6 +609,8 @@ form .timePick:after{content:"⌄";float:right;opacity:.6}
 <script>
 const english=window.dayLanguage==="en"
 const translations={
+ '메뉴 막대에 일정 이름 표시':'Show event name in menu bar',
+ '표시할 일정':'Schedules to display','메뉴 막대':'Menu bar','모서리':'Corner',
  '바탕화면에 위젯 표시':'Show desktop widget','위젯 설정':'Configure widget',
  '알림':'Notifications','수업 시작 전':'Classes','캘린더 일정 전':'Calendar events',
  '캘린더':'Calendar',
@@ -984,7 +991,7 @@ function expandWeek(open){
 function selectTab(id){
  if(id==='desktop'){selectTab('general');openWidget();return}
  if($('widgetDialog').open)$('widgetDialog').close()
- if(id==='school'||id==='library')expandWeek(true)
+ if(['school','library','changes'].includes(id))expandWeek(true)
  else if(id!=='week')expandWeek(false)
  if(picking)setPicking(false);
  tab=id
@@ -1259,7 +1266,19 @@ $('checkUpdates').onclick=()=>window.webkit.messageHandlers.dayUpdates.postMessa
 $('autoUpdates').onchange=()=>window.webkit.messageHandlers.dayUpdates.postMessage('toggle')
 $('hideEmpty').onchange=()=>{draw();save()}
 $('language').onchange=()=>{save();window.webkit?.messageHandlers.dayUpdates.postMessage($('language').value)}
-function prefs(){return {classLead:+$('classLead').value,eventLead:+$('eventLead').value,fitWeek,desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
+const sourceKeys=['menuSource','cornerSource','desktopSource']
+function setupSources(){
+ const modes=['timetable','calendar','both']
+ const titles=english?['Timetable only','Calendar only','Both']:['시간표만','캘린더 일정만','둘 다']
+ for(const key of sourceKeys){
+  const field=$(key)
+  modes.forEach((value,i)=>field.add(new Option(titles[i],value)))
+  const stored=saved?.prefs?.[key]
+  field.value=modes.includes(stored)?stored:'timetable'
+  field.onchange=()=>save()
+ }
+}
+function prefs(){return {...Object.fromEntries(sourceKeys.map(k=>[k,$(k).value])),classLead:+$('classLead').value,eventLead:+$('eventLead').value,fitWeek,desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
 function corner(){
  const pos=$('cornerPos').value,enabled=$('cornerOn').checked
  desk.classList.toggle('west',pos.endsWith('l'));desk.classList.toggle('north',pos.startsWith('t'))
@@ -2848,6 +2867,7 @@ root.addEventListener('click',e=>{
 render()
 
 }
+setupSources()
 setupReminders()
 setupLessonClock()
 mountPlanner()
