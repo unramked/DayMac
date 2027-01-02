@@ -10,7 +10,7 @@ case "$1" in
       cp Schedule.swift Shared/
       cp *.plist *.entitlements Config/
     fi
-    command -v xcodegen || brew install xcodegen
+    command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
     ;;
   public|sign)
     if [[ -z "${DAYMAC_SIGNING_KEY:-}" ]]; then
