@@ -93,7 +93,7 @@ struct Schedule {
                 if let first = items(d).first { next = first; break }
             }
         }
-        return Moment(date: date, day: day, current: current, next: next)
+        return Moment(date: date, day: day, current: current, next: next, english: prefs["language"] as? String == "en")
     }
 }
 
@@ -102,18 +102,24 @@ struct Moment {
     let day: [Lesson]
     let current: Lesson?
     let next: Lesson?
+    let english: Bool
+    func tr(_ ko:String,_ en:String) -> String { english ? en : ko }
     var sameDay: Bool { next.map { Schedule.calendar.isDate(date,inSameDayAs:$0.start) } ?? false }
     var until: Date? { current?.end ?? (sameDay ? next?.start : nil) }
     var minutes: String { until.map { String(Int(ceil($0.timeIntervalSince(date)/60))) } ?? "–" }
     var title: String {
         if let c = current { return c.title }
-        if day.isEmpty { return "일정 없음" }
-        return sameDay ? (date < day[0].start ? "시작 전" : "쉬는 시간") : "일과 종료"
+        if day.isEmpty { return tr("일정 없음","No events") }
+        return sameDay ? (date < day[0].start ? tr("시작 전","Before class") : tr("쉬는 시간","Break")) : tr("일과 종료","Done for today")
     }
     var nextLabel: String {
-        guard let n = next, !sameDay else { return "다음 일정" }
-        return n.start.formatted(.dateTime.month().day()) + " 첫 일정"
+        guard let n = next, !sameDay else { return tr("다음 일정","Up next") }
+        return n.start.formatted(.dateTime.month().day()) + tr(" 첫 일정"," · First class")
     }
-    var remaining: String { until == nil ? "" : (current == nil ? "시작까지 " : "종료까지 ") + minutes + "분" }
+    var remaining: String {
+        guard until != nil else { return "" }
+        if english { return current == nil ? "Starts in " + minutes + " min" : minutes + " min left" }
+        return (current == nil ? "시작까지 " : "종료까지 ") + minutes + "분"
+    }
     var color: Color { current?.color ?? .secondary }
 }

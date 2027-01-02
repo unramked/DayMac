@@ -18,6 +18,7 @@ import Sparkle
     var window: NSWindow!
     var web: WKWebView!
     var panel: NSPanel!
+    var availableVersion = ""
     var updater: SPUStandardUpdaterController?
     var timer: Timer?
     var tracking: Timer?
@@ -28,6 +29,17 @@ import Sparkle
     var readyToWrite = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey:"DayMacLanguage") == nil {
+            NSApp.activate(ignoringOtherApps:true)
+            let language = NSAlert()
+            language.messageText = "DayMac"
+            language.informativeText = "언어를 선택하세요 · Choose a language"
+            language.addButton(withTitle:"한국어")
+            language.addButton(withTitle:"English")
+            let choice = language.runModal() == .alertSecondButtonReturn ? "en" : "ko"
+            defaults.set(choice,forKey:"DayMacLanguage")
+        }
         installMenus()
         if let b = status.button {
             b.target = self
@@ -54,26 +66,46 @@ import Sparkle
     func installMenus() {
         let main = NSMenu()
         let app = NSMenu(title:"DayMac")
-        app.addItem(withTitle:"시간표",action:#selector(open),keyEquivalent:",").target = self
-        app.addItem(withTitle:"업데이트 확인…",action:#selector(checkUpdates),keyEquivalent:"").target = self
+        app.addItem(withTitle:tr("시간표","Timetable"),action:#selector(open),keyEquivalent:",").target = self
+        app.addItem(withTitle:tr("업데이트 확인…","Check for Updates…"),action:#selector(checkUpdates),keyEquivalent:"").target = self
         app.addItem(.separator())
-        app.addItem(withTitle:"종료",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        app.addItem(withTitle:tr("종료","Quit DayMac"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         let appItem = NSMenuItem()
         main.addItem(appItem)
         appItem.submenu = app
-        let edit = NSMenu(title:"편집")
-        for (name,sel,key) in [("실행 취소","undo:","z"),("잘라내기","cut:","x"),("복사","copy:","c"),("붙여넣기","paste:","v"),("전체 선택","selectAll:","a")] {
+        let edit = NSMenu(title:tr("편집","Edit"))
+        for (name,sel,key) in [(tr("실행 취소","Undo"),"undo:","z"),(tr("잘라내기","Cut"),"cut:","x"),(tr("복사","Copy"),"copy:","c"),(tr("붙여넣기","Paste"),"paste:","v"),(tr("전체 선택","Select All"),"selectAll:","a")] {
             edit.addItem(withTitle:name,action:NSSelectorFromString(sel),keyEquivalent:key)
         }
         let editItem = NSMenuItem()
         main.addItem(editItem)
         editItem.submenu = edit
-        let win = NSMenu(title:"윈도우")
-        win.addItem(withTitle:"닫기",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
+        let win = NSMenu(title:tr("윈도우","Window"))
+        win.addItem(withTitle:tr("닫기","Close"),action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
         let winItem = NSMenuItem()
         main.addItem(winItem)
         winItem.submenu = win
         NSApp.mainMenu = main
+    }
+    var english: Bool { UserDefaults.standard.string(forKey:"DayMacLanguage") == "en" }
+    func tr(_ ko:String,_ en:String) -> String { english ? en : ko }
+    func injectPreferences(_ content:WKUserContentController) {
+        content.removeAllUserScripts()
+        let lang = english ? "en" : "ko"
+        content.addUserScript(WKUserScript(source:"window.dayLanguage='\(lang)'",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        if let data = lastSave, readyToWrite {
+            let source = "window.initialSchedule=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('" + data.base64EncodedString() + "'),c=>c.charCodeAt(0))))"
+            content.addUserScript(WKUserScript(source:source,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
+    }
+    func changeLanguage(_ lang:String) {
+        guard lang == "ko" || lang == "en" else { return }
+        UserDefaults.standard.set(lang,forKey:"DayMacLanguage")
+        installMenus()
+        pending = "general"
+        loaded = false
+        injectPreferences(web.configuration.userContentController)
+        web.reload()
     }
     func prepareEditor() {
         let config = WKWebViewConfiguration()
@@ -83,10 +115,7 @@ import Sparkle
         config.websiteDataStore = .nonPersistent()
         lastSave = Schedule.read()
         readyToWrite = Schedule.storage != nil && (lastSave == nil || model.schedule.root["events"] != nil)
-        if let data = lastSave, readyToWrite {
-            let source = "window.initialSchedule=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('" + data.base64EncodedString() + "'),c=>c.charCodeAt(0))))"
-            content.addUserScript(WKUserScript(source:source,injectionTime:.atDocumentStart,forMainFrameOnly:true))
-        }
+        injectPreferences(content)
         web = WKWebView(frame:.zero,configuration:config)
         web.uiDelegate = self
         web.navigationDelegate = self
@@ -98,9 +127,9 @@ import Sparkle
         window.contentView = web
         window.center()
         window.setFrameAutosaveName("DayMain")
-        guard let file = Bundle.main.url(forResource:"Editor",withExtension:"html") else { return alert("시간표 파일을 찾지 못했습니다.") }
+        guard let file = Bundle.main.url(forResource:"Editor",withExtension:"html") else { return alert(tr("시간표 파일을 찾지 못했습니다.","Timetable file not found.")) }
         web.loadFileURL(file,allowingReadAccessTo:file)
-        if !readyToWrite { alert("일정 저장소를 열 수 없습니다. 앱 그룹 서명과 저장 파일을 확인하세요. 변경은 저장되지 않습니다.") }
+        if !readyToWrite { alert(tr("일정 저장소를 열 수 없습니다. 앱 그룹 서명과 저장 파일을 확인하세요. 변경은 저장되지 않습니다.","Cannot open schedule storage. Check the app group and file permissions. Changes will not be saved.")) }
     }
     func webView(_ webView:WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
@@ -113,8 +142,10 @@ import Sparkle
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message:String, initiatedByFrame frame:WKFrameInfo, completionHandler:@escaping (Bool)->Void) {
         let a = NSAlert()
         a.messageText = message
-        a.addButton(withTitle:message.contains("저장할까요") ? "저장" : (message.contains("삭제") ? "삭제" : "교체"))
-        a.addButton(withTitle:"취소")
+        let save = message.contains("저장할까요") || message.hasPrefix("Save")
+        let delete = message.contains("삭제") || message.hasPrefix("Delete")
+        a.addButton(withTitle:save ? tr("저장","Save") : (delete ? tr("삭제","Delete") : tr("교체","Replace")))
+        a.addButton(withTitle:tr("취소","Cancel"))
         a.beginSheetModal(for:window) { completionHandler($0 == .alertFirstButtonReturn) }
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
@@ -122,6 +153,8 @@ import Sparkle
               message.frameInfo.request.url?.standardizedFileURL.path == Bundle.main.url(forResource:"Editor",withExtension:"html")?.standardizedFileURL.path else { return }
         if message.name == "dayUpdates" {
             switch message.body as? String {
+            case "ko": changeLanguage("ko")
+            case "en": changeLanguage("en")
             case "check": checkUpdates()
             case "toggle": toggleAuto()
             default: break
@@ -199,17 +232,17 @@ import Sparkle
         if NSApp.currentEvent?.type == .rightMouseUp || NSApp.currentEvent?.modifierFlags.contains(.control) == true {
             popover.close()
             let menu = NSMenu()
-            menu.addItem(withTitle:"시간표 열기",action:#selector(open),keyEquivalent:"").target = self
-            menu.addItem(withTitle:"설정",action:#selector(general),keyEquivalent:"").target = self
-            let login = menu.addItem(withTitle:"로그인 시 시작",action:#selector(toggleLogin),keyEquivalent:"")
+            menu.addItem(withTitle:tr("시간표 열기","Open Timetable"),action:#selector(open),keyEquivalent:"").target = self
+            menu.addItem(withTitle:tr("설정","Settings"),action:#selector(general),keyEquivalent:"").target = self
+            let login = menu.addItem(withTitle:tr("로그인 시 시작","Launch at Login"),action:#selector(toggleLogin),keyEquivalent:"")
             login.target = self
             login.state = SMAppService.mainApp.status == .enabled ? .on : .off
             menu.addItem(.separator())
-            let auto = menu.addItem(withTitle:"자동 업데이트",action:#selector(toggleAuto),keyEquivalent:"")
+            let auto = menu.addItem(withTitle:tr("자동 업데이트","Automatic Updates"),action:#selector(toggleAuto),keyEquivalent:"")
             auto.target = self
             auto.state = autoEnabled ? .on : .off
-            menu.addItem(withTitle:"업데이트 확인…",action:#selector(checkUpdates),keyEquivalent:"").target = self
-            menu.addItem(withTitle:"종료",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+            menu.addItem(withTitle:tr("업데이트 확인…","Check for Updates…"),action:#selector(checkUpdates),keyEquivalent:"").target = self
+            menu.addItem(withTitle:tr("종료","Quit DayMac"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
             menu.popUp(positioning:nil,at:NSPoint(x:0,y:b.bounds.minY),in:b)
         } else if popover.isShown { popover.close() }
         else { popover.show(relativeTo:b.bounds,of:b,preferredEdge:.minY) }
@@ -239,7 +272,7 @@ import Sparkle
     func alert(_ message:String) { let a = NSAlert();a.messageText = message;a.runModal() }
 }
 
-extension DayApp {
+extension DayApp: SPUUpdaterDelegate {
     var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "–"
     }
@@ -254,11 +287,11 @@ extension DayApp {
             if previous != appVersion,
                let url = Bundle.main.url(forResource:"v" + appVersion,withExtension:"md",subdirectory:"notes"),
                let raw = try? String(contentsOf:url,encoding:.utf8),
-               let changes = raw.components(separatedBy:"## 변경 사항").last {
+               let changes = english ? raw.components(separatedBy:"## 변경 사항").first : raw.components(separatedBy:"## 변경 사항").last {
                 let notice = NSAlert()
-                notice.messageText = "DayMac " + appVersion + " 업데이트 완료"
-                notice.informativeText = changes.trimmingCharacters(in:.whitespacesAndNewlines)
-                notice.addButton(withTitle:"확인")
+                notice.messageText = "DayMac " + appVersion + tr(" 업데이트 완료"," installed")
+                notice.informativeText = changes.components(separatedBy:"\n").filter { !$0.hasPrefix("##") }.joined(separator:"\n").trimmingCharacters(in:.whitespacesAndNewlines)
+                notice.addButton(withTitle:tr("확인","OK"))
                 notice.beginSheetModal(for:window) { [weak self] _ in self?.startUpdates() }
                 return
             }
@@ -266,10 +299,10 @@ extension DayApp {
             return
         }
         let prompt = NSAlert()
-        prompt.messageText = "DayMac 자동 업데이트를 켤까요?"
-        prompt.informativeText = "현재 버전 " + appVersion + "\n새 버전을 주기적으로 확인하고 자동으로 다운로드합니다. 일반 설정에서 언제든지 변경할 수 있습니다."
-        prompt.addButton(withTitle:"자동 업데이트 켜기")
-        prompt.addButton(withTitle:"직접 확인")
+        prompt.messageText = tr("DayMac 자동 업데이트를 켤까요?","Enable automatic updates for DayMac?")
+        prompt.informativeText = tr("앱을 시작할 때와 실행 중 매시간 새 버전을 확인하고 알려드립니다. 일반 설정에서 변경할 수 있습니다.","DayMac checks for new versions at launch and every hour while running. You can change this in General.")
+        prompt.addButton(withTitle:tr("자동 업데이트 켜기","Enable Automatic Updates"))
+        prompt.addButton(withTitle:tr("직접 확인","Check Manually"))
         prompt.beginSheetModal(for:window) { [weak self] response in
             guard let self else { return }
             let enabled = response == .alertFirstButtonReturn
@@ -277,16 +310,24 @@ extension DayApp {
             defaults.set(enabled,forKey:"SUAutomaticallyUpdate")
             defaults.set(true,forKey:"DayMacDidChooseUpdates")
             self.startUpdates()
-            if enabled { self.updater?.updater.checkForUpdatesInBackground() }
+
         }
     }
     func startUpdates() {
-        updater = SPUStandardUpdaterController(startingUpdater:true,updaterDelegate:nil,userDriverDelegate:nil)
+        updater = SPUStandardUpdaterController(startingUpdater:true,updaterDelegate:self,userDriverDelegate:nil)
+        if let engine = updater?.updater {
+            engine.updateCheckInterval = 3600
+            if engine.automaticallyChecksForUpdates { engine.checkForUpdatesInBackground() }
+        }
+        syncUpdateControls()
+    }
+    func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
+        availableVersion = item.displayVersionString
         syncUpdateControls()
     }
     func syncUpdateControls() {
         guard loaded else { return }
-        let data: [String:Any] = ["version":appVersion,"enabled":autoEnabled,"available":updater != nil]
+        let data: [String:Any] = ["newVersion":availableVersion,"version":appVersion,"enabled":autoEnabled,"available":updater != nil]
         guard let encoded = try? JSONSerialization.data(withJSONObject:data),
               let json = String(data:encoded,encoding:.utf8) else { return }
         web.evaluateJavaScript("window.dayUpdateState(" + json + ")",completionHandler:nil)
@@ -300,7 +341,7 @@ extension DayApp {
         syncUpdateControls()
     }
     @objc func checkUpdates() {
-        guard let controller = updater else { return alert("업데이트는 공식 배포판에서 사용할 수 있습니다.") }
+        guard let controller = updater else { return alert(tr("업데이트는 공식 배포판에서 사용할 수 있습니다.","Updates are available in official releases.")) }
         controller.checkForUpdates(nil)
     }
 }

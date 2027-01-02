@@ -87,9 +87,12 @@ PY
     description="$(python3 - "notes/$tag.md" <<'PY'
 import html,sys,pathlib
 path=pathlib.Path(sys.argv[1])
-text=path.read_text(encoding="utf-8").split("## 변경 사항")[-1] if path.exists() else ""
-items=[html.escape(line[2:]) for line in text.splitlines() if line.startswith("- ")]
-print("<ul>"+"".join("<li>"+item+"</li>" for item in items)+"</ul>" if items else "")
+text=path.read_text(encoding="utf-8") if path.exists() else ""
+for part in text.split("## "):
+    lines=part.strip().splitlines()
+    if not lines:continue
+    items=[html.escape(line[2:]) for line in lines[1:] if line.startswith("- ")]
+    print("<h3>"+html.escape(lines[0])+"</h3><ul>"+"".join("<li>"+item+"</li>" for item in items)+"</ul>")
 PY
 )"
     cat > dist/appcast.xml <<XML

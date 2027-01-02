@@ -19,14 +19,14 @@ struct Detail: View {
         VStack(spacing:8) {
             HStack(alignment:.top,spacing:8) {
                 VStack(alignment:.leading,spacing:8) {
-                    Text(m.current?.temporary == true ? "임시 일정" : "현재 일정").foregroundStyle(m.color)
+                    Text(m.current?.temporary == true ? m.tr("임시 일정","Override") : m.tr("현재 일정","Now")).foregroundStyle(m.color)
                     Text(m.title).bold()
                     Text(m.current?.room ?? "").foregroundStyle(.secondary)
                     Text(m.current?.time ?? "").foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading)
                 VStack(alignment:.trailing,spacing:8) {
                     Text(m.nextLabel).foregroundStyle(m.next?.color ?? .secondary)
-                    Text(m.next?.title ?? "없음").bold()
+                    Text(m.next?.title ?? m.tr("없음","None")).bold()
                     Text(m.next?.room ?? "").foregroundStyle(.secondary)
                     Text(m.next?.time ?? "").foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.trailing)
@@ -84,8 +84,8 @@ struct Wedge: View {
                 if north { next(m) }
                 Text(m.current?.time ?? m.title).foregroundStyle(.secondary)
                 Text(m.title).bold()
-                if m.until != nil { Text(m.minutes+"분").font(.system(size:32,weight:.bold)).foregroundStyle(m.color) }
-                Text(m.current?.room ?? (m.sameDay ? "시작까지" : "")).foregroundStyle(.secondary)
+                if m.until != nil { Text(m.minutes+m.tr("분"," min")).font(.system(size:32,weight:.bold)).foregroundStyle(m.color) }
+                Text(m.current?.room ?? (m.sameDay ? m.tr("시작까지","Starts in") : "")).foregroundStyle(.secondary)
                 if !north { next(m) }
             }.lineLimit(1).minimumScaleFactor(0.72).font(.system(size:16)).frame(width:152,height:168)
              .position(x:west ? 80:168,y:north ? 88:160)
@@ -95,7 +95,7 @@ struct Wedge: View {
     }
     func next(_ m:Moment) -> some View {
         VStack(spacing:0) {
-            Text(m.nextLabel+" · "+(m.next?.title ?? "없음"))
+            Text(m.nextLabel+" · "+(m.next?.title ?? m.tr("없음","None")))
             if let n = m.next { Text(Schedule.clock(n.start)+" "+n.room).foregroundStyle(.secondary) }
         }
     }

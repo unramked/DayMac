@@ -32,7 +32,7 @@ struct Tile: View {
         let m = entry.moment
         HStack(spacing:16) {
             VStack(alignment:.leading,spacing:8) {
-                Text(m.current?.temporary == true ? "임시 일정" : "현재 일정").foregroundStyle(m.color)
+                Text(m.current?.temporary == true ? m.tr("임시 일정","Override") : m.tr("현재 일정","Now")).foregroundStyle(m.color)
                 Text(m.title).bold().lineLimit(1)
                 if let c = m.current {
                     Text(c.room).foregroundStyle(.secondary).lineLimit(1)
@@ -43,7 +43,7 @@ struct Tile: View {
             if family == .systemMedium {
                 VStack(alignment:.trailing,spacing:8) {
                     Text(m.nextLabel).foregroundStyle(.secondary)
-                    Text(m.next?.title ?? "없음").bold()
+                    Text(m.next?.title ?? m.tr("없음","None")).bold()
                     Text(m.next?.room ?? "")
                     Text(m.next?.time ?? "").minimumScaleFactor(0.7)
                 }.frame(maxWidth:.infinity,alignment:.trailing)
@@ -55,8 +55,8 @@ struct Tile: View {
 @main struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind:"DayMacSchedule",provider:Provider()) { Tile(entry:$0) }
-            .configurationDisplayName("오늘의 시간표")
-            .description("현재 수업과 다음 일정")
+            .configurationDisplayName(Text(Schedule().snapshot(Date()).tr("오늘의 시간표","Today’s timetable")))
+            .description(Text(Schedule().snapshot(Date()).tr("현재 수업과 다음 일정","Current and next class")))
             .supportedFamilies([.systemSmall,.systemMedium])
     }
 }
