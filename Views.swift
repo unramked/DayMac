@@ -115,3 +115,179 @@ struct Arc: Shape {
         return path
     }
 }
+
+struct DesktopOptions: Equatable {
+    let style, position, size: Int
+    let enabled, light, neon: Bool
+    let opacity: Double
+    init(_ schedule: Schedule) {
+        let p = schedule.prefs["desktop"] as? [String:Any] ?? [:]
+        style = min(5,max(0,p["design"] as? Int ?? 0))
+        position = min(3,max(0,p["pos"] as? Int ?? 0))
+        size = min(2,max(0,p["size"] as? Int ?? 1))
+        enabled = p["enabled"] as? Bool ?? false
+        light = p["theme"] as? Int == 1
+        neon = p["neon"] as? Bool ?? schedule.neon
+        opacity = 1 - Double(min(75,max(0,p["alpha"] as? Int ?? 32))) / 100
+    }
+    var scale: CGFloat { [0.83,1.05,1.32][size] }
+    var width: CGFloat { style == 1 ? 198 : 320 }
+    var height: CGFloat { style == 2 ? 108 : style == 4 ? 164 : 198 }
+}
+
+struct DesktopCard: View {
+    @ObservedObject var model: StateModel
+    let options: DesktopOptions
+    private var m: Moment { model.moment }
+    private var tint: Color { m.current?.color ?? m.next?.color ?? .secondary }
+    private var glow: Color { options.neon ? tint.opacity(0.85) : .clear }
+    private var period: String {
+        guard let c = m.current, let i = m.day.firstIndex(where: { $0.id == c.id }) else { return m.title }
+        return m.tr("\(i+1)교시","Period \(i+1)")
+    }
+    private var heading: some View {
+        HStack {
+            Image(nsImage:NSApplication.shared.applicationIconImage).resizable().frame(width:24,height:24)
+            Text("DayMac").bold()
+            Spacer()
+            Text(m.date.formatted(.dateTime.weekday(.wide)) + " · " + period).foregroundStyle(.secondary)
+        }
+    }
+    private var bar: some View {
+        GeometryReader { geo in
+            let n = max(1,m.day.count)
+            let gap = min(4,geo.size.width / CGFloat(n*3))
+            let available = geo.size.width - gap * CGFloat(n-1)
+            HStack(spacing:gap) {
+                ForEach(m.day) { item in
+                    let selected = item.id == m.current?.id
+                    let share: CGFloat = m.current == nil || n == 1 ? 1/CGFloat(n) : selected ? 0.83 : 0.17/CGFloat(n-1)
+                    ZStack(alignment:.leading) {
+                        Capsule().fill(item.color.opacity(0.28))
+                        Capsule().fill(item.color)
+                            .frame(width:available*share*CGFloat(item.fraction(m.date)))
+                            .shadow(color:options.neon ? item.color : .clear,radius:4)
+                    }.frame(width:available*share)
+                }
+            }
+        }.frame(height:7)
+    }
+    private var next: some View {
+        HStack {
+            Text(m.nextLabel).foregroundStyle(.secondary)
+            if let n = m.next {
+                Text(n.title).bold().foregroundStyle(n.color)
+                Spacer()
+                Text(Schedule.clock(n.start))
+                Text(n.room).foregroundStyle(.secondary)
+            } else { Text("–") }
+        }
+    }
+    private var countdown: some View {
+        ZStack {
+            Circle().stroke(tint.opacity(0.24),lineWidth:7)
+            Circle().trim(from:0,to:CGFloat(m.current?.fraction(m.date) ?? 0))
+                .stroke(tint,style:StrokeStyle(lineWidth:7,lineCap:.round))
+                .rotationEffect(.degrees(-90)).shadow(color:glow,radius:5)
+            VStack(spacing:0) {
+                Text(m.minutes).font(.system(size:36,weight:.semibold))
+                Text(m.current == nil ? (m.until == nil ? "" : m.tr("분 후 시작","min to start")) : m.tr("분 남음","min left")).font(.caption)
+            }
+        }.frame(width:100,height:100)
+    }
+    private func column(_ item:Lesson?, _ label:String, _ title:String) -> some View {
+        VStack(alignment:.leading,spacing:6) {
+            Text(label).foregroundStyle(item?.color ?? .secondary).bold()
+            Text(title).font(.title2.bold())
+            Text(item?.time ?? "–")
+            Text(item?.room ?? "").foregroundStyle(.secondary)
+        }.frame(maxWidth:.infinity,alignment:.leading)
+    }
+    private var agenda: some View {
+        VStack(spacing:8) {
+            heading
+            ForEach(Array(m.day.filter { $0.end > m.date }.prefix(4))) { item in
+                HStack {
+                    Text(Schedule.clock(item.start)).monospacedDigit()
+                    Circle().fill(item.color).frame(width:8,height:8)
+                    Text(item.title).bold()
+                    Spacer()
+                    Text(item.room).foregroundStyle(.secondary)
+                }.padding(5).background(item.color.opacity(item.id == m.current?.id ? 0.22 : 0),in:RoundedRectangle(cornerRadius:8))
+            }
+            if !m.sameDay && m.current == nil { Spacer(); next }
+            Spacer(minLength:0)
+        }
+    }
+    private var blocks: some View {
+        let focus = m.day.firstIndex(where: { $0.end > m.date }) ?? max(0,m.day.count-1)
+        let start = min(max(0,focus-6),max(0,m.day.count-14))
+        let columns = min(7,max(1,m.day.count))
+        return LazyVGrid(columns:Array(repeating:GridItem(.flexible(minimum:0),spacing:4),count:columns),spacing:4) {
+            ForEach(Array(m.day.dropFirst(start).prefix(14))) { item in
+                let selected = item.id == m.current?.id
+                VStack(spacing:3) {
+                    Text(Schedule.clock(item.start)).font(.caption2)
+                    Text(item.title).bold()
+                }.frame(maxWidth:.infinity).frame(height:m.day.count > 7 ? 42 : 78)
+                .background(item.color.opacity(selected ? 0.85 : 0.24),in:RoundedRectangle(cornerRadius:9))
+                .shadow(color:selected ? glow : .clear,radius:4)
+            }
+        }
+    }
+    @ViewBuilder private var layout: some View {
+        switch options.style {
+        case 1:
+            countdown
+            Spacer()
+            Text(m.title).bold()
+            Text(m.current?.room ?? m.next?.title ?? "").foregroundStyle(.secondary)
+        case 3: agenda
+        case 4:
+            HStack(spacing:12) {
+                column(m.current,m.tr("지금","Now"),m.title)
+                Divider()
+                column(m.next,m.nextLabel,m.next?.title ?? "–")
+            }
+            Spacer(minLength:12)
+            bar
+        case 5:
+            heading
+            Spacer()
+            if m.day.isEmpty { next } else { blocks }
+            Spacer()
+            HStack {
+                Text(m.title).bold()
+                Text(m.current?.room ?? "")
+                Spacer()
+                Text(m.remaining).foregroundStyle(tint)
+            }
+        default:
+            if options.style == 0 { heading; Spacer() }
+            HStack {
+                VStack(alignment:.leading,spacing:3) {
+                    Text(m.title).font(.title2.bold())
+                    if let c = m.current { Text(options.style == 0 ? c.time + "  " + c.room : c.room).foregroundStyle(.secondary) }
+                }
+                Spacer()
+                Text(m.remaining).font(.system(size:options.style == 2 ? 15 : 18,weight:.bold)).foregroundStyle(tint)
+            }
+            Spacer(minLength:5)
+            bar
+            Spacer(minLength:5)
+            next
+        }
+    }
+    var body: some View {
+        VStack(spacing:0) { layout }
+            .font(.system(size:13)).lineLimit(1).minimumScaleFactor(0.65)
+            .padding(options.style == 2 ? 14 : 20)
+            .frame(width:options.width,height:options.height)
+            .background((options.light ? Color.white : Color(red:0.066,green:0.106,blue:0.2)).opacity(options.opacity))
+            .clipShape(RoundedRectangle(cornerRadius:24))
+            .overlay(RoundedRectangle(cornerRadius:24).strokeBorder(.white.opacity(0.27)))
+            .environment(\.colorScheme,options.light ? .light : .dark)
+            .scaleEffect(options.scale)
+            .frame(width:options.width*options.scale,height:options.height*options.scale)
+    }
+}

@@ -320,6 +320,8 @@ body.dark input,body.dark select{color-scheme:dark}
 #settings #library .courseHeader{display:flex;align-items:center;gap:8px;margin:8px 0 16px}
 #settings #courseBulk{margin-bottom:16px}
 #generalTab i{background:#447aec}
+#desktopTab i{background:#6957d9}
+#settings #desktop{overflow:auto;min-height:0;padding:4px 8px 24px}
 #schoolTab i{background:#e74b76}
 #libraryTab i{background:#22a474}
 #courses .editable{cursor:pointer;border-radius:8px}
@@ -375,7 +377,7 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 <div class="track" id="dayTrack" role="img"></div><div id="remaining"></div></section>
 <div id="fan"><svg id="arcs" viewBox="0 0 248 248" fill="none" stroke-linecap="round"></svg><div class="info"><small id="range"></small><h2 id="title"></h2><div id="count"><strong id="mins"></strong><b> 분</b></div><p id="place"></p><div id="next"></div></div></div><button id="hot" aria-label="모서리 위젯 열기"></button></div>
 <footer><input aria-label="날짜" type="date" id="viewDate"><button id="real">현재 시각</button><button id="play">재생</button><input type="range" id="seek" min="0" max="1439.99" step=".01" aria-label="시간"><button id="replay">펼침 다시 보기</button></footer><div id="list"></div>
-</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="weekTab"><i>▦</i>시간표</button><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button><button id="changesTab"><i>◷</i>임시 시간표</button></div></aside>
+</main><section id="settings" hidden aria-label="DayMac 앱"><div id="split"><aside id="side"><button id="backDesk" aria-label="위젯 보기" title="위젯 보기">‹ 위젯 보기</button><h2>DayMac</h2><div id="tabs"><button id="generalTab"><i>⚙</i>일반</button><button id="desktopTab"><i>▣</i>바탕화면 위젯</button><button id="weekTab"><i>▦</i>시간표</button><button id="schoolTab"><i>◷</i>시간 설정</button><button id="libraryTab"><i>＋</i>과목 관리</button><button id="changesTab"><i>◷</i>임시 시간표</button></div></aside>
 <div id="pane"><div id="updateNotice" hidden role="status"><strong></strong><button id="viewUpdate" class="blue"></button></div><div class="row"><h2 id="paneTitle">시간표</h2><nav id="weekNav"><button id="prev" aria-label="지난주">‹</button><b id="period"></b><button id="forward" aria-label="다음 주">›</button><button id="today">이번 주</button></nav></div>
 <section id="school" hidden></section>
 <section id="library" hidden>
@@ -404,7 +406,7 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 </dialog>
 <div id="courses"></div>
 </section>
-<section id="changes" hidden></section><div id="general" hidden>
+<section id="changes" hidden></section><div id="desktop" hidden></div><div id="general" hidden>
 <h3>언어 및 화면</h3><section>
 <label>언어<select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label>
 <label>다크 모드<input type="checkbox" id="night"></label>
@@ -420,6 +422,7 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 <script>
 const english=window.dayLanguage==="en"
 const translations={
+ '바탕화면 위젯':'Desktop widget',
  '시간바 네온 효과':'Neon progress bars',
  "DayMac 앱": "DayMac",
  "위젯 보기": "Show widgets",
@@ -790,15 +793,15 @@ const hint=''
 function selectWeek(){selectTab('week')}
 function selectTab(id){if(picking)setPicking(false);
  tab=id
- const labels={school:tr('시간 설정'),library:tr('과목 관리'),general:tr('일반'),week:tr('시간표'),changes:tr('임시 시간표'),}
+ const labels={desktop:tr('바탕화면 위젯'),school:tr('시간 설정'),library:tr('과목 관리'),general:tr('일반'),week:tr('시간표'),changes:tr('임시 시간표'),}
  Object.keys(labels).forEach(k=>$(k+'Tab').classList.toggle('selected',id===k))
  $('paneTitle').textContent=labels[id];$('weekly').hidden=id!=='week'
- $('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
+ $('desktop').hidden=id!=='desktop';$('general').hidden=id!=='general';$('changes').hidden=id!=='changes';$('weekNav').hidden=!['week','changes'].includes(id);$('bulk').hidden=id!=='week';$('school').hidden=id!=='school';$('library').hidden=id!=='library';if(id==='school')plan()
  $('readout').textContent=hint
  if(id==='week')cal.scrollTop=Math.max(0,gridY(Math.min(540,...events.map(e=>e[1]))-30))
  listChanges()
 }
-for(const id of ['week','changes','general','school','library'])$(id+'Tab').onclick=()=>selectTab(id)
+for(const id of ['week','changes','general','school','library','desktop'])$(id+'Tab').onclick=()=>selectTab(id)
 function shiftWeek(n){offset=n;draw();$('readout').textContent=hint}
 $('prev').onclick=()=>shiftWeek(offset-1);$('forward').onclick=()=>shiftWeek(offset+1);$('today').onclick=()=>shiftWeek(0)
 let visibleHours=[]
@@ -929,7 +932,7 @@ $('checkUpdates').onclick=()=>window.webkit.messageHandlers.dayUpdates.postMessa
 $('autoUpdates').onchange=()=>window.webkit.messageHandlers.dayUpdates.postMessage('toggle')
 $('hideEmpty').onchange=()=>{draw();save()}
 $('language').onchange=()=>{save();window.webkit?.messageHandlers.dayUpdates.postMessage($('language').value)}
-function prefs(){return {neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
+function prefs(){return {desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
 function corner(){
  const pos=$('cornerPos').value,enabled=$('cornerOn').checked
  desk.classList.toggle('west',pos.endsWith('l'));desk.classList.toggle('north',pos.startsWith('t'))
@@ -945,6 +948,97 @@ try{saved=window.initialSchedule||JSON.parse(localStorage.getItem('day.editor.v2
   events=[];catalog=[]
  }else Object.assign(basePlaces,saved.places||{})
  for(const hex of saved.customColors||[])appendColor(hex)}}catch{}
+const desktop={design:0,size:1,pos:0,theme:0,alpha:32,enabled:false,neon:saved?.prefs?.neon??false,...saved?.prefs?.desktop}
+function setupDesktop(){
+ const root=$('desktop').attachShadow({mode:'open'})
+ const L=(ko,en)=>english?en:ko
+ const names=L(['현재와 다음','카운트다운','한 줄 요약','시간순 일정','두 과목 비교','하루 시간표'],['Now and next','Countdown','Compact','Agenda','Side by side','Full day'])
+ const subjects=L(['국어','수학','영어','과학','사회','미술'],['Lit','Math','English','Science','History','Art'])
+ const colors=['#bfa6ff','#65efd3','#ffbf69','#ff8cb0','#73baff','#bea0ff']
+ const heading='<div class="line"><b>DayMac</b><small>'+L('수요일 · 2교시','Wed · Period 2')+'</small></div>'
+ const remain='<b class="accent">'+L('18분 남음','18 min left')+'</b>'
+ const now='<div class="line"><strong>'+subjects[1]+'</strong>'+remain+'</div>'
+ const next='<div class="line"><small>'+L('다음','Next')+'</small><b>'+subjects[2]+'</b><small>11:00</small></div>'
+ const bar='<div class="bar"><div></div></div>'
+ const cards=[
+  heading+now+'<small>10:00 – 10:50 · 302</small>'+bar+next,
+  '<div class="ring"><strong>18</strong><small>'+L('분 남음','min left')+'</small></div><b>'+subjects[1]+' · 302</b>',
+  now+bar+next,
+  heading+subjects.slice(1,5).map((s,j)=>'<div class="line"><small>'+['10:00','11:00','12:00','13:40'][j]+'</small><b style="border-left:4px solid '+colors[j+1]+';padding-left:6px">'+s+'</b><small>'+['302','201','401','102'][j]+'</small></div>').join(''),
+  '<div class="line">'+[1,2].map(i=>'<div><small>'+(i===1?L('지금','Now'):L('다음','Next'))+'</small><strong>'+subjects[i]+'</strong><small>'+(i===1?'10:00 · 302':'11:00 · 201')+'</small></div>').join('')+'</div>'+bar,
+  heading+'<div class="blocks">'+subjects.map((s,i)=>'<b style="background:'+colors[i]+(i===1?'':'40')+'">'+s.slice(0,3)+'</b>').join('')+'</div>'+now
+ ]
+ root.innerHTML=`<style>
+ *{box-sizing:border-box}
+ button,input{cursor:pointer;font:inherit;color:inherit;accent-color:#2876ed}
+ button{border:0;background:none;padding:0}
+ .line,.row,label,.group{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .row{min-height:48px;flex-wrap:wrap;padding:8px 12px}
+ .row+.row{border-top:1px solid var(--line)}
+ .settings,.enable{background:color-mix(in srgb,var(--chip) 54%,var(--paper));border-radius:16px}
+ input[type=checkbox]{width:18px;height:18px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(192px,1fr));gap:16px;margin:16px 4px}
+ .tile{font-weight:600;font-size:14px}
+ .preview{background:linear-gradient(155deg,#7397d3,#eabfae 50%,#44689c 51%,#274777);height:148px;border-radius:16px;position:relative;margin-bottom:8px}
+ .tile[aria-pressed=true] .preview{outline:3px solid #2983ff;outline-offset:2px}
+ .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--z,.7));width:240px;height:152px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px;background:rgb(17 27 51 / var(--a));color:white;text-align:left;font-size:14px;--mint:#65efd3;box-shadow:0 8px 22px #13284830}
+ .light .card{background:rgb(255 255 255 / var(--a));color:#172138;--mint:#007567}
+ .card small{font-size:13px;opacity:.85;font-weight:400}
+ strong{font-size:19px;display:block}
+ .accent{color:var(--mint)}
+ .bar{height:6px;border-radius:6px;background:#739aa760}
+ .bar div{width:64%;height:100%;background:var(--mint);border-radius:6px}
+ .neon .bar div,.neon .ring{box-shadow:0 0 10px var(--mint)}
+ .s1{width:152px;align-items:center}
+ .ring{width:94px;height:94px;border:6px solid var(--mint);border-left-color:#88aabb55;border-radius:50%;display:grid;align-content:center;justify-items:center}
+ .ring strong{font-size:30px}
+ .s2{height:88px}
+ .s4{height:120px}
+ .s4 strong{margin:8px 0}
+ .blocks{display:flex;gap:3px;font-size:11px}
+ .blocks b{flex:1;text-align:center;padding:18px 0;border-radius:8px}
+ .blocks b:nth-child(2){color:#113340}
+ .group{background:var(--chip);border-radius:10px;padding:3px;gap:0}
+ .group button{font-size:13px;border-radius:8px;padding:7px 9px}
+ .group button[aria-pressed=true]{background:#2478ee;color:white}
+ output{width:40px}
+ </style><label class="row enable">${L('바탕화면에 위젯 표시','Show desktop widget')}<input type="checkbox" id="enabled"></label>
+ <div class="grid">${names.map((name,i)=>'<button class="tile" aria-label="'+name+'"><div class="preview" aria-hidden="true"><div class="card s'+i+'">'+cards[i]+'</div></div>'+name+'</button>').join('')}</div>
+ <div class="settings"><div class="row">${L('크기','Size')}<div id="size" class="group"></div>${L('위치','Position')}<div id="pos" class="group"></div></div>
+ <div class="row">${L('테마','Theme')}<div id="theme" class="group"></div><label>${L('투명도','Transparency')}<input type="range" min="0" max="75" id="alpha"><output></output></label><label>${L('네온 효과','Neon')}<input type="checkbox" id="neon"></label></div></div>`
+ const get=q=>root.querySelector(q),grid=get('.grid')
+ function refresh(){
+  grid.classList.toggle('light',desktop.theme===1)
+  grid.classList.toggle('neon',desktop.neon)
+  grid.style.setProperty('--a',1-desktop.alpha/100)
+  get('output').textContent=desktop.alpha+'%'
+  root.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',desktop[b.dataset.key]===+b.dataset.value))
+ }
+ function bind(button,key,i){
+  button.dataset.key=key;button.dataset.value=i
+  button.onclick=()=>{desktop[key]=i;refresh();save()}
+ }
+ root.querySelectorAll('.tile').forEach((b,i)=>bind(b,'design',i))
+ for(const [key,labels] of Object.entries({
+  size:L(['소형','중형','대형'],['Small','Medium','Large']),
+  pos:L(['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래'],['Top left','Top right','Bottom left','Bottom right']),
+  theme:L(['다크','라이트'],['Dark','Light'])
+ })){
+  labels.forEach((label,i)=>{
+   const b=document.createElement('button');b.textContent=label
+   get('#'+key).append(b);bind(b,key,i)
+  })
+ }
+ for(const key of ['enabled','neon','alpha']){
+  const el=get('#'+key),prop=key==='alpha'?'value':'checked'
+  el[prop]=desktop[key]
+  el.oninput=()=>{desktop[key]=key==='alpha'?+el.value:el.checked;refresh()}
+  el.onchange=()=>{el.oninput();save()}
+ }
+ new ResizeObserver(()=>grid.style.setProperty('--z',Math.min(.86,(get('.tile').offsetWidth-20)/240))).observe(grid)
+ refresh()
+}
+
 function save(){
  try{const payload=JSON.stringify({editorVersion:2,events,catalog,customColors:palette.slice(12).map(p=>p[4]),tints:palette.map(p=>p[4]),school:schoolData(),prefs:prefs(),places:basePlaces});if(native)bridge.postMessage(payload);else localStorage.setItem('day.editor.v2',payload)}catch{$('readout').textContent=tr('기기에 저장할 수 없습니다')}
 }
@@ -1797,6 +1891,7 @@ function boot(){
 
 $('neon').checked=saved?.prefs?.neon??false
 $('neon').onchange=()=>save()
+setupDesktop()
 boot()
 setupPickers()
 new ResizeObserver(align).observe(pill);theme(saved?.prefs?.dark??matchMedia('(prefers-color-scheme: dark)').matches);compact(saved?.prefs?.compact??true)

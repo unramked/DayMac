@@ -17,6 +17,8 @@ import Sparkle
     let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
     var window: NSWindow!
     var web: WKWebView!
+    var desktopPanel: NSPanel?
+    var desktopOptions: DesktopOptions?
     var panel: NSPanel!
     var availableVersion = ""
     var updater: SPUStandardUpdaterController?
@@ -176,7 +178,39 @@ import Sparkle
             WidgetCenter.shared.reloadAllTimelines()
         } catch { alert(error.localizedDescription) }
     }
+    func applicationDidChangeScreenParameters(_ notification: Notification) {
+        configureDesktop(force:true)
+    }
+    func configureDesktop(force:Bool = false) {
+        let options = DesktopOptions(model.schedule)
+        guard force || options != desktopOptions else { return }
+        desktopOptions = options
+        guard options.enabled, let display = NSScreen.screens.first else {
+            desktopPanel?.orderOut(nil)
+            desktopPanel = nil
+            return
+        }
+        let f = display.visibleFrame.insetBy(dx:24,dy:24)
+        let w = options.width * options.scale, h = options.height * options.scale
+        let x = options.position % 2 == 0 ? f.minX : f.maxX - w
+        let y = options.position < 2 ? f.maxY - h : f.minY
+        let rect = NSRect(x:x,y:y,width:w,height:h).integral
+        let widget = desktopPanel ?? NSPanel(contentRect:rect,styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
+        widget.level = NSWindow.Level(rawValue:Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+        widget.collectionBehavior = [.canJoinAllSpaces,.stationary,.ignoresCycle,.fullScreenNone]
+        widget.isOpaque = false
+        widget.backgroundColor = .clear
+        widget.ignoresMouseEvents = true
+        widget.hidesOnDeactivate = false
+        widget.hasShadow = false
+        widget.isReleasedWhenClosed = false
+        widget.contentView = NSHostingView(rootView:DesktopCard(model:model,options:options))
+        widget.setFrame(rect,display:true)
+        widget.orderFrontRegardless()
+        desktopPanel = widget
+    }
     func configurePanel() {
+        configureDesktop()
         model.visible = false
         panel.orderOut(nil)
         panel.contentView = NSHostingView(rootView:Wedge(model:model,corner:model.schedule.corner))
