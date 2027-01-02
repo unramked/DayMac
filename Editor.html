@@ -1318,19 +1318,19 @@ function setupDesktop(){
  const root=$('desktop').attachShadow({mode:'open'})
  const L=(ko,en)=>english?en:ko
  const names=L(['현재와 다음','카운트다운','한 줄 요약','시간순 일정','두 과목 비교','하루 시간표'],['Now and next','Countdown','Compact','Agenda','Side by side','Full day'])
- const subjects=L(['국어','수학','영어','과학','사회','미술'],['Lit','Math','English','Science','History','Art'])
+ const subjects=Array(6).fill('—')
  const colors=['#bfa6ff','#65efd3','#ffbf69','#ff8cb0','#73baff','#bea0ff']
- const heading='<div class="line"><b>DayMac</b><small>'+L('수요일 · 2교시','Wed · Period 2')+'</small></div>'
- const remain='<b class="accent">'+L('18분 남음','18 min left')+'</b>'
+ const heading='<div class="line"><b>DayMac</b><small>'+'—'+'</small></div>'
+ const remain='<b class="accent">'+'—'+'</b>'
  const now='<div class="line"><strong>'+subjects[1]+'</strong>'+remain+'</div>'
- const next='<div class="line"><small>'+L('다음','Next')+'</small><b>'+subjects[2]+'</b><small>11:00</small></div>'
+ const next='<div class="line"><small>'+L('다음','Next')+'</small><b>'+subjects[2]+'</b><small>—</small></div>'
  const bar='<div class="bar"><div></div></div>'
  const cards=[
-  heading+now+'<small>10:00 – 10:50 · 302</small>'+bar+next,
-  '<div class="ring"><strong>18</strong><small>'+L('분 남음','min left')+'</small></div><b>'+subjects[1]+' · 302</b>',
+  heading+now+'<small>—</small>'+bar+next,
+  '<div class="ring"><strong>—</strong><small>'+L('분 남음','min left')+'</small></div><b>'+subjects[1]+'</b>',
   now+bar+next,
-  heading+subjects.slice(1,5).map((s,j)=>'<div class="line"><small>'+['10:00','11:00','12:00','13:40'][j]+'</small><b style="border-left:4px solid '+colors[j+1]+';padding-left:6px">'+s+'</b><small>'+['302','201','401','102'][j]+'</small></div>').join(''),
-  '<div class="line">'+[1,2].map(i=>'<div><small>'+(i===1?L('지금','Now'):L('다음','Next'))+'</small><strong>'+subjects[i]+'</strong><small>'+(i===1?'10:00 · 302':'11:00 · 201')+'</small></div>').join('')+'</div>'+bar,
+  heading+subjects.slice(1,5).map((s,j)=>'<div class="line"><small>'+'—'+'</small><b style="border-left:4px solid '+colors[j+1]+';padding-left:6px">'+s+'</b><small>'+'—'+'</small></div>').join(''),
+  '<div class="line">'+[1,2].map(i=>'<div><small>'+(i===1?L('지금','Now'):L('다음','Next'))+'</small><strong>'+subjects[i]+'</strong><small>'+'—'+'</small></div>').join('')+'</div>'+bar,
   heading+'<div class="blocks">'+subjects.map((s,i)=>'<b style="background:'+colors[i]+(i===1?'':'40')+'">'+s.slice(0,3)+'</b>').join('')+'</div>'+now
  ]
  root.innerHTML=`<style>
@@ -2145,7 +2145,7 @@ if(english){
 const icons={moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',cup:'M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2m4-2v2',meal:'M4 3v5q0 3 3 3t3-3V3M7 3v18M19 21V3q-5 4-5 11h5',clean:'M14 10l6-7M11 8l5 4-5 9H3q4-4 4-9ZM7 20l2-3',calendar:'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M3 10h18M8 3v4m8-4v4',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7'}
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 root.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=svg(e.dataset.icon))
-const initial=()=>[0,7,7,6,7,6,0].map(periods=>({periods,finish:null,start:540,duration:50,rest:10,meal:true,mealAt:4,mealMin:50,clean:true,cleanAt:0,cleanMin:10,subject:''}))
+const initial=()=>Array(7).fill(0).map(periods=>({periods,finish:null,start:540,duration:50,rest:10,meal:false,mealAt:4,mealMin:50,clean:false,cleanAt:0,cleanMin:10,subject:''}))
 
 let data=initial(),day=1,selected=new Set([1,2,3,4,5]),timeout
 const edited=new Set(),legacy=saved?.school
@@ -2572,11 +2572,12 @@ function mountPlanner(){
  new MutationObserver(night).observe(document.body,{attributes:true,attributeFilter:['class']})
  night()
 const $=s=>root.querySelector(s),days=english?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:'일월화수목금토',pad=n=>String(n).padStart(2,'0'),key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=s=>new Date(s+'T12:00'),shift=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return key(d)},dow=s=>date(s).getDay(),sun=s=>shift(s,-dow(s)),short=s=>english?s.slice(5).replace('-','/'):+s.slice(5,7)+'월 '+ +s.slice(8)+P('일'),clock=n=>pad(Math.floor(n/60))+':'+pad(n%60),min=t=>+t.slice(0,2)*60+ +t.slice(3),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const today=key(new Date()),cats=[P('정규 시간'),P('개인'),P('과제·시험'),P('동아리')],colors=[['#e5efff','#2458a6','#4888ed'],['#ffefda','#97520d','#ef992f'],['#ffe6eb','#a63356','#ed6687'],['#def5ee','#136950','#24aa83']],views=[P('월'),P('주'),P('일'),P('목록')]
+const today=key(new Date()),cats=[english?'No category':'카테고리 없음',P('개인'),P('과제·시험'),P('동아리')],colors=[['#e5efff','#2458a6','#4888ed'],['#ffefda','#97520d','#ef992f'],['#ffe6eb','#a63356','#ed6687'],['#def5ee','#136950','#24aa83']],views=[P('월'),P('주'),P('일'),P('목록')]
 let focus=today,view=0,items=[],show=cats.map(()=>true),editId=-1,occ='',week=[],timer
 const gap=(a,b)=>Math.round((date(a)-date(b))/86400000),month=s=>s.slice(0,7)+'-01',style=c=>'--bg:'+colors[c][0]+';--fg:'+colors[c][1]+';--dot:'+colors[c][2],rep=()=>$('#repeat').selectedIndex
 items=calendarEvents
-if(calendarCategories?.length){
+if(!calendarCategories && !items.some(a=>a.cat>0))calendarCategories=[]
+if(calendarCategories){
  cats.splice(1);colors.splice(1);show.splice(1)
  for(const [name,tint] of calendarCategories){cats.push(name);colors.push(tint);show.push(true)}
 }
@@ -2587,7 +2588,7 @@ function catRow(i,name,color){
  line.innerHTML='<input aria-label="색상" type="color"><input aria-label="카테고리 이름" maxlength="18" placeholder="새 카테고리"><small>'+count+'개</small><button aria-label="삭제">×</button>'
  if(english){line.children[1].placeholder='New category';line.children[2].textContent=String(count)};line.children[0].value=color;line.children[1].value=name
  line.lastChild.onclick=()=>{
- if(count||$('#categoryRows').children.length===1){$('#catWarn').textContent=english?'Move events first and keep at least one category.':count?'일정이 있는 카테고리는 먼저 일정을 옮겨 주세요.':'한 개 이상 남겨 주세요.';return}
+ if(count){$('#catWarn').textContent=english?'Move events first.':'일정이 있는 카테고리는 먼저 일정을 옮겨 주세요.';return}
  line.remove()
  }
  $('#categoryRows').append(line)
@@ -2607,7 +2608,7 @@ $('#saveCats').onclick=()=>{
  const c=r.children[0].value
  cats.push(names[i]);colors.push([c+'24','color-mix(in srgb,'+c+' 52%,#172033)',c]);show.push(true)
  })
- $('#cat').replaceChildren(new Option('',''),...names.map((n,i)=>new Option(n,String(i+1))))
+ $('#cat').replaceChildren(new Option(cats[0],'0'),...names.map((n,i)=>new Option(n,String(i+1))))
  calendarCategories=cats.slice(1).map((name,i)=>[name,colors[i+1]]);save();catsModal.close();render()
 }
 function persist(msg){calendarEvents=items;save();render();$('.notice').textContent=msg;$('.notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('.notice').hidden=true,2000)}
@@ -2676,7 +2677,7 @@ function render(){
 }
 
 const set=(id,v)=>$('#'+id).value=v,get=id=>$('#'+id).value,idx=(id,i)=>$('#'+id).selectedIndex=i
-$('#cat').innerHTML=cats.map((c,i)=>i?'<option>'+esc(c)+'</option>':'<option hidden disabled></option>').join('')
+$('#cat').replaceChildren(...cats.map((name,i)=>new Option(name,String(i))))
 const local=(ko,en)=>english?en:ko
 const picker=$('#whenPicker')
 let anchor='',left='',right='',pageMonth='',clockTarget=''
@@ -2750,7 +2751,7 @@ $('#rangeHelp').textContent=local('하루는 날짜 한 번, 기간은 시작일
 function sync(){
  const one=editId>=0&&items[editId].repeat&&$('#scope').selectedIndex===0
  $('#scopeLabel').hidden=!(editId>=0&&items[editId].repeat)
- $('#cat').options[0].disabled=true
+
  $('#repeat').disabled=!!one
  $('#limit').hidden=!rep();$('#last').disabled=!rep()
  $('#checks').hidden=![2,3].includes(rep())
@@ -2764,7 +2765,7 @@ function edit(id=-1,s=focus,t=900,series=false){
  let a=items[id],one=a?.repeat&&!series
  $('#title').textContent=a?P('일정 수정'):P('일정 추가')
  $('#copy').hidden=$('#remove').hidden=!a;$('#remove').textContent=P('삭제')
- idx('scope',series?1:0);idx('cat',one&&a.cat===0?1:a?.cat??1)
+ idx('scope',series?1:0);idx('cat',a?.cat??0)
  set('name',a?.name||'');set('place',a?.place||'');set('memo',a?.memo||'')
  set('date',series?a.date:s);set('until',shift(get('date'),a?gap(a.until,a.date):0))
  set('start',clock(a?.start??t));set('end',clock(a?.end??Math.min(1439,t+60)))
@@ -2878,4 +2879,48 @@ new ResizeObserver(align).observe(pill);theme(saved?.prefs?.dark??matchMedia('(p
 $('cornerOn').checked=saved?.prefs?.enabled??true;$('cornerPos').value=saved?.prefs?.corner||'br';corner()
 if(native){document.body.classList.add('native');showSettings();save();window.openDayTab=selectTab}
 else requestAnimationFrame(frame)
+window.showDayGuide=function(en=window.dayLanguage==='en',gallery=false){
+ const host=document.createElement('div')
+ document.body.append(host)
+ const root=host.attachShadow({mode:'open'}),L=(ko,eng)=>en?eng:ko
+ const pointer='<svg style="position:absolute;left:54%;top:60%;filter:drop-shadow(0 3px 3px #1234)" width="34" height="40" viewBox="0 0 34 40"><path fill="#182338" stroke="white" stroke-width="2" d="M3 2L30 23L18 24L25 36L18 39L12 26L3 34Z"/></svg>'
+ const pages=[
+ [L('빈칸에서 수업 추가하기','Add your first class'),L('주간 시간표에서 빈칸을 눌러 수업을 추가하세요. 등록한 수업을 누르면 시간과 장소를 바꿀 수 있어요.','Click an empty slot in the weekly timetable. Click a class to edit its time and location.'),
+ '<div class="grid">'+L(['월','화','수','목','금'],['M','T','W','T','F']).map(d=>'<b>'+d+'</b>').join('')+'<i></i><i></i><i class="plus">＋</i>'+'<i></i>'.repeat(7)+'</div>'+pointer],
+ [L('달력에서 기간 정하기','Choose a date range'),L('캘린더에서 일정을 추가할 때 날짜를 한 번 누르면 하루가 선택돼요. 끝나는 날까지 누르면 여러 날로 이어져요.','Choose one date for a single day. Pick an end date to span multiple days. Categories are optional.'),
+ '<div class="grid dates">'+Array.from({length:15},(_,i)=>'<b class="'+(i===6||i===8?'edge':i===7?'mid':'')+'">'+(i+6)+'</b>').join('')+'</div>'+pointer.replace('54%','66%').replace('60%','53%')],
+ [L('위젯마다 다르게 보기','Choose what appears'),L('일반 → 표시할 일정에서 메뉴 막대, 모서리, 바탕화면 위젯에 시간표와 캘린더 중 무엇을 보여줄지 각각 고르세요.','In General, choose Timetable, Calendar or Both separately for the menu bar, corner and desktop widget.'),
+ '<div class="list">'+L(['메뉴 막대','모서리','바탕화면 위젯'],['Menu bar','Corner','Desktop widget']).map((n,i)=>'<section><strong>'+['◉','◔','▦'][i]+'</strong>'+n+'<span>'+L(['시간표만','캘린더 일정만','둘 다'],['Timetable','Calendar','Both'])[i]+' ⌄</span></section>').join('')+'</div>']
+ ]
+ root.innerHTML=`<style>
+ :host{font:14px -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;color:#19243c}
+ dialog,article{background:white;color:#19243c;border:none;border-radius:24px;box-shadow:0 14px 50px #13284b20;padding:24px;width:352px;max-width:80vw}
+ dialog::backdrop{background:#111c3666;backdrop-filter:blur(6px)}
+ figure{position:relative;margin:0;border-radius:16px;height:192px;display:grid;place-items:center;background:linear-gradient(135deg,#d7edff,#c4d4ff)}
+ .p1{background:linear-gradient(135deg,#f1dcff,#d8cdff)}.p2{background:linear-gradient(135deg,#ccf6ef,#aae6dc)}
+ .grid,.list{background:white;width:72%;padding:12px;border-radius:14px;box-shadow:0 10px 24px #1e297b20;color:#344361}
+ .grid{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;line-height:32px}
+ i{height:40px;border:1px solid #edf1f8}.plus{background:#e2eeff;border:2px dashed #3779ff;color:#2265ed;border-radius:8px;font:26px/40px sans-serif}
+ .dates{row-gap:8px}.edge,.mid{background:#eee6ff;color:#6e39dd}.edge{background:#764aea;color:white;border-radius:16px}
+ section,footer,header{display:flex;align-items:center;gap:8px}section{font-weight:600;height:40px;font-size:13px}strong{color:#009c89;font-size:20px}span{margin-left:auto;background:#eef7f6;padding:6px 10px;border-radius:8px;color:#067466;font-size:12px}
+ header,footer{justify-content:space-between}header{margin-bottom:16px;font-weight:700}small{color:#75829b}h2{font-size:22px;margin:20px 0 8px}p{margin:0;min-height:72px;color:#566582;line-height:24px;word-break:keep-all}
+ footer{margin-top:16px}button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:#eff3fa;color:#405171;cursor:pointer}button:last-child{background:#2469ed;color:white}em{display:inline-block;width:8px;height:8px;background:#dbe3f2;border-radius:8px;margin:3px}em.active{background:#2469ed;width:20px}
+ main{display:flex;gap:20px;justify-content:center}article{flex:none}
+ @media(prefers-color-scheme:dark){dialog{background:#202332;color:white}dialog p,dialog small{color:#bbc5dc}}
+ </style>`
+ const card=i=>'<header>DayMac <small>0'+(i+1)+' / 03</small></header><figure class="p'+i+'">'+pages[i][2]+'</figure><h2>'+pages[i][0]+'</h2><p>'+pages[i][1]+'</p>'
+ if(gallery){root.innerHTML+='<main>'+pages.map((_,i)=>'<article>'+card(i)+'</article>').join('')+'</main>';return}
+ const d=document.createElement('dialog')
+ root.append(d)
+ d.onclose=()=>host.remove()
+ function draw(i){
+  d.innerHTML=card(i)+'<footer><button>'+ (i?L('이전','Back'):L('건너뛰기','Skip'))+'</button><div>'+pages.map((_,j)=>'<em class="'+(j===i?'active':'')+'"></em>').join('')+'</div><button autofocus>'+(i===2?L('시작하기','Start'):L('다음','Next'))+'</button></footer>'
+  const [back,next]=d.querySelectorAll('button')
+  back.onclick=()=>i?draw(i-1):d.close()
+  next.onclick=()=>i===2?d.close():draw(i+1)
+  next.focus()
+ }
+ draw(0)
+ d.showModal()
+}
 </script></html>

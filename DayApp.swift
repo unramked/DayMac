@@ -61,6 +61,7 @@ private extension NSScreen {
     var timer: Timer?
     var tracking: Timer?
     var screen: NSScreen?
+    var pendingGuide = false
     var loaded = false
     var pending = "week"
     var lastSave: Data?
@@ -69,6 +70,7 @@ private extension NSScreen {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let defaults = UserDefaults.standard
         if defaults.string(forKey:"DayMacLanguage") == nil {
+            pendingGuide = true
             NSApp.activate(ignoringOtherApps:true)
             let language = NSAlert()
             language.messageText = "DayMac"
@@ -259,6 +261,10 @@ private extension NSScreen {
     }
     func webView(_ webView:WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
+        if pendingGuide {
+            pendingGuide = false
+            webView.evaluateJavaScript("window.showDayGuide()", completionHandler:nil)
+        }
         refreshAlerts()
         syncUpdateControls()
         navigate()
