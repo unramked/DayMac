@@ -217,7 +217,18 @@ import Sparkle
         arc.appendArc(withCenter:NSPoint(x:12,y:12),radius:10,startAngle:90,endAngle:90-360*CGFloat(m.current?.fraction(m.date) ?? 0),clockwise:true)
         NSColor(m.color).setStroke()
         arc.lineWidth = 2
-        if let item = m.current, item.fraction(m.date) > 0 { arc.stroke() }
+        if let item = m.current, item.fraction(m.date) > 0 {
+            NSGraphicsContext.saveGraphicsState()
+            if model.schedule.neon {
+                let glow = NSShadow()
+                glow.shadowColor = NSColor(m.color).withAlphaComponent(0.85)
+                glow.shadowBlurRadius = 2
+                glow.shadowOffset = .zero
+                glow.set()
+            }
+            arc.stroke()
+            NSGraphicsContext.restoreGraphicsState()
+        }
         let text = m.minutes as NSString
         let attrs: [NSAttributedString.Key:Any] = [.font:NSFont.monospacedDigitSystemFont(ofSize:8,weight:.bold),.foregroundColor:NSColor.labelColor]
         let size = text.size(withAttributes:attrs)

@@ -42,6 +42,7 @@ struct Detail: View {
                         ZStack(alignment:.leading) {
                             Capsule().fill(item.color.opacity(0.24))
                             Capsule().fill(item.color).frame(width:available*weight*CGFloat(item.fraction(m.date)))
+                                .shadow(color: model.schedule.neon ? item.color.opacity(0.85) : .clear, radius: 4)
                         }.frame(width:available*weight,height:8)
                     }
                 }.animation(.easeInOut(duration:0.32),value:m.current?.id)
@@ -77,6 +78,7 @@ struct Wedge: View {
                     let width: CGFloat = focus == index ? 12 : 4
                     Arc(a:start,b:start+span).stroke(item.color.opacity(0.25),style:StrokeStyle(lineWidth:width,lineCap:.round))
                     Arc(a:start,b:start+span*item.fraction(m.date)).stroke(item.color,style:StrokeStyle(lineWidth:width,lineCap:.round))
+                        .shadow(color: model.schedule.neon ? item.color.opacity(0.85) : .clear, radius: 4)
                 }
             }.frame(width:248,height:248).clipped().scaleEffect(x:west ? -1 : 1,y:north ? -1 : 1)
              .animation(.easeInOut(duration:0.4),value:m.current?.id)

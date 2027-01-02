@@ -35,6 +35,7 @@ struct Schedule {
         root = (try? JSONSerialization.jsonObject(with: data ?? Data())) as? Map ?? [:]
     }
     var prefs: Map { root["prefs"] as? Map ?? [:] }
+    var neon: Bool { prefs["neon"] as? Bool ?? false }
     var enabled: Bool { prefs["enabled"] as? Bool ?? true }
     var corner: String { prefs["corner"] as? String ?? "br" }
     var compact: Bool { prefs["compact"] as? Bool ?? true }

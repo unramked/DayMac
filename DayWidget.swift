@@ -4,8 +4,10 @@ import WidgetKit
 struct Entry: TimelineEntry {
     let date: Date
     let moment: Moment
+    let neon: Bool
     init(_ date: Date, _ schedule: Schedule) {
         self.date = date
+        neon = schedule.neon
         moment = schedule.snapshot(date)
     }
 }
@@ -37,6 +39,7 @@ struct Tile: View {
                 if let c = m.current {
                     Text(c.room).foregroundStyle(.secondary).lineLimit(1)
                     ProgressView(timerInterval:c.start...c.end,countsDown:false) { EmptyView() } currentValueLabel: { EmptyView() }.tint(c.color)
+                        .shadow(color: entry.neon ? c.color.opacity(0.85) : .clear, radius: 4)
                 }
                 if let end = m.until { Text(timerInterval:entry.date...end,countsDown:true).monospacedDigit() }
             }.frame(maxWidth:.infinity,alignment:.leading)
