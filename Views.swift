@@ -22,7 +22,7 @@ struct Detail: View {
                     Text(m.current?.temporary == true ? m.tr("임시 일정","Override") : m.tr("현재 일정","Now")).foregroundStyle(m.color)
                     Text(m.title).bold()
                     Text(m.current?.room ?? "").foregroundStyle(.secondary)
-                    Text(m.current?.time ?? "").foregroundStyle(.secondary)
+                    Text(m.current?.time ?? m.breakTime ?? "").foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading)
                 VStack(alignment:.trailing,spacing:8) {
                     Text(m.nextLabel).foregroundStyle(m.next?.color ?? .secondary)

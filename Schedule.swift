@@ -94,7 +94,12 @@ struct Schedule {
                 if let first = items(d).first { next = first; break }
             }
         }
-        return Moment(date: date, day: day, current: current, next: next, english: prefs["language"] as? String == "en")
+        let components = Self.calendar.dateComponents([.weekday,.hour,.minute],from:date)
+        let minute = (components.hour ?? 0)*60 + (components.minute ?? 0)
+        let pause = (root["breaks"] as? [[Int]] ?? []).first {
+            $0.count == 3 && $0[0] == (components.weekday ?? 1)-1 && $0[1] <= minute && minute < $0[2]
+        }
+        return Moment(date: date, day: day, current: current, next: next, pause:pause, english: prefs["language"] as? String == "en")
     }
 }
 
@@ -103,6 +108,16 @@ struct Moment {
     let day: [Lesson]
     let current: Lesson?
     let next: Lesson?
+    let pause: [Int]?
+    var breakTime: String? {
+        guard let p = pause else { return nil }
+        return String(format:"%02d:%02d – %02d:%02d",p[1]/60,p[1]%60,p[2]/60,p[2]%60)
+    }
+    var progress: Double {
+        if let c = current { return c.fraction(date) }
+        guard let p = pause, let end = until else { return 0 }
+        return min(1,max(0,1-end.timeIntervalSince(date)/Double((p[2]-p[1])*60)))
+    }
     let english: Bool
     func tr(_ ko:String,_ en:String) -> String { english ? en : ko }
     var sameDay: Bool { next.map { Schedule.calendar.isDate(date,inSameDayAs:$0.start) } ?? false }
@@ -111,7 +126,7 @@ struct Moment {
     var title: String {
         if let c = current { return c.title }
         if day.isEmpty { return tr("일정 없음","No events") }
-        return sameDay ? (date < day[0].start ? tr("시작 전","Before class") : tr("쉬는 시간","Break")) : tr("일과 종료","Done for today")
+        return sameDay ? (date < day[0].start ? tr("시작 전","Before class") : (pause == nil ? tr("공강","Free time") : tr("쉬는 시간","Break"))) : tr("일과 종료","Done for today")
     }
     var nextLabel: String {
         guard let n = next, !sameDay else { return tr("다음 일정","Up next") }
@@ -122,5 +137,5 @@ struct Moment {
         if english { return current == nil ? "Starts in " + minutes + " min" : minutes + " min left" }
         return (current == nil ? "시작까지 " : "종료까지 ") + minutes + "분"
     }
-    var color: Color { current?.color ?? .secondary }
+    var color: Color { current?.color ?? (pause == nil ? .secondary : .mint) }
 }

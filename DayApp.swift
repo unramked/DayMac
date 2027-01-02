@@ -340,10 +340,10 @@ private extension NSScreen {
         circle.lineWidth = 2
         circle.stroke()
         let arc = NSBezierPath()
-        arc.appendArc(withCenter:NSPoint(x:12,y:12),radius:10,startAngle:90,endAngle:90-360*CGFloat(m.current?.fraction(m.date) ?? 0),clockwise:true)
+        arc.appendArc(withCenter:NSPoint(x:12,y:12),radius:10,startAngle:90,endAngle:90-360*CGFloat(m.progress),clockwise:true)
         NSColor(m.color).setStroke()
         arc.lineWidth = 2
-        if let item = m.current, item.fraction(m.date) > 0 {
+        if m.progress > 0 {
             NSGraphicsContext.saveGraphicsState()
             if model.schedule.neon {
                 let glow = NSShadow()
@@ -361,7 +361,7 @@ private extension NSScreen {
         text.draw(at:NSPoint(x:12-size.width/2,y:12-size.height/2),withAttributes:attrs)
         image.unlockFocus()
         b.image = image
-        b.title = model.schedule.compact ? "" : " "+m.title
+        b.title = model.schedule.compact && m.pause == nil ? "" : " "+m.title
         b.toolTip = m.title+" "+m.remaining
     }
     @objc func clicked() {
