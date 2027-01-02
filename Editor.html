@@ -455,9 +455,8 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <aside><input type="search" placeholder="일정·장소·메모 검색" id="search"><div class="row" style="margin:18px 6px 6px"><b id="miniTitle"></b><i></i><button id="today">오늘</button></div><div class="mini"></div><small>내 캘린더</small><div id="cats"></div><small id="caption"></small><div id="quick"></div><i></i><button id="export">↓　일정 내보내기</button></aside>
 <main><header><h1></h1><div class="arrows"><button id="prev" aria-label="이전">‹</button><button id="next" aria-label="다음">›</button></div><i></i><div class="group" id="views"></div><button class="primary" id="add">＋ 일정 추가</button></header><div id="body"></div><div class="hint" id="hint"></div></main>
 <dialog><form><div class="row"><h2 id="title">일정 추가</h2><i></i><button type="button" id="copy">복제</button></div>
-<div class="group row" id="types"><button type="button" data-type="0">일반 일정</button><button type="button" data-type="1">정규 시간</button></div>
 <label>제목<input id="name" required maxlength="80" placeholder="일정 이름"></label>
-<div class="row"><label>캘린더<select id="cat"></select></label><label class="row"><input id="all" type="checkbox">종일</label></div>
+<div class="row"><label>캘린더<select id="cat"></select></label><label class="row allDay"><span>종일</span><input id="all" type="checkbox"></label></div>
 <div class="row"><label>시작<input type="date" required id="date"></label><label>종료<input type="date" required id="until"></label></div>
 <div class="row" id="times"><label>시작 시각<input type="time" required id="start"></label><label>종료 시각<input type="time" required id="end"></label></div>
 <div class="row"><label>반복<select id="repeat"><option>안 함</option><option>매일</option><option>매주</option><option>격주</option><option>매월</option><option>매년</option></select></label><label id="limit">반복 종료일<input type="date" id="last"></label></div>
@@ -482,6 +481,22 @@ main{margin:0;padding:8px 2px;max-width:none}header{margin-bottom:10px}
 :host(.night) :is(.cell,.cal,.line,.board,.panel,.col,.axis){border-color:#42434d}
 :host(.night) :is(.col,.axis){background:repeating-linear-gradient(#474852 0 1px,transparent 1px 60px)}
 *{scrollbar-color:var(--scroll-colors,auto)}
+form>.row{align-items:flex-end}
+form select,form input:not([type=checkbox]),form .allDay{
+ box-sizing:border-box;height:40px;min-height:40px;padding:0 12px;
+ background:#f1f4f8;border:1px solid #dce2ec;border-radius:10px;font-size:14px
+}
+form select{appearance:none;-webkit-appearance:none;padding-right:30px;
+ background-image:linear-gradient(45deg,transparent 50%,#8591a6 50%),linear-gradient(135deg,#8591a6 50%,transparent 50%);
+ background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+form .allDay{justify-content:space-between;cursor:pointer;font-weight:500}
+form .allDay input{appearance:none;-webkit-appearance:none;width:36px;height:22px;padding:3px;background:#a9b2c2;border-radius:16px;cursor:pointer}
+form .allDay input:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;transition:transform .15s}
+form .allDay input:checked{background:#2877ef}
+form .allDay input:checked:before{transform:translateX(14px)}
+:host(.night) form :is(select,input:not([type=checkbox]),.allDay){background-color:#25252e;border-color:#50505e;color:#ececf2}
+:host(.night) form select{background-image:linear-gradient(45deg,transparent 50%,#a4afc4 50%),linear-gradient(135deg,#a4afc4 50%,transparent 50%);background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+form .allDay input:focus-visible{outline:2px solid #438aff;outline-offset:2px}
 </style></template>
 <script>
 const english=window.dayLanguage==="en"
@@ -2133,7 +2148,7 @@ function mountPlanner(){
  night()
 const $=s=>root.querySelector(s),days=english?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:'일월화수목금토',pad=n=>String(n).padStart(2,'0'),key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=s=>new Date(s+'T12:00'),shift=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return key(d)},dow=s=>date(s).getDay(),sun=s=>shift(s,-dow(s)),short=s=>english?s.slice(5).replace('-','/'):+s.slice(5,7)+'월 '+ +s.slice(8)+P('일'),clock=n=>pad(Math.floor(n/60))+':'+pad(n%60),min=t=>+t.slice(0,2)*60+ +t.slice(3),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const today=key(new Date()),cats=[P('정규 시간'),P('개인'),P('과제·시험'),P('동아리')],colors=[['#e5efff','#2458a6','#4888ed'],['#ffefda','#97520d','#ef992f'],['#ffe6eb','#a63356','#ed6687'],['#def5ee','#136950','#24aa83']],views=[P('월'),P('주'),P('일'),P('목록')]
-let focus=today,view=0,items=[],show=cats.map(()=>true),editId=-1,occ='',regular=false,week=[],timer
+let focus=today,view=0,items=[],show=cats.map(()=>true),editId=-1,occ='',week=[],timer
 const gap=(a,b)=>Math.round((date(a)-date(b))/86400000),month=s=>s.slice(0,7)+'-01',style=c=>'--bg:'+colors[c][0]+';--fg:'+colors[c][1]+';--dot:'+colors[c][2],rep=()=>$('#repeat').selectedIndex
 items=calendarEvents
 function persist(msg){calendarEvents=items;save();render();$('.notice').textContent=msg;$('.notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('.notice').hidden=true,2000)}
@@ -2203,10 +2218,8 @@ $('#cat').innerHTML=cats.map((c,i)=>i?'<option>'+c+'</option>':'<option hidden d
 function sync(){
  const one=editId>=0&&items[editId].repeat&&$('#scope').selectedIndex===0
  $('#scopeLabel').hidden=!(editId>=0&&items[editId].repeat)
- $('#types').hidden=editId>=0
- $('#types').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===Number(regular)))
- $('#cat').disabled=regular;$('#cat').options[0].disabled=!regular
- $('#repeat').disabled=regular||!!one
+ $('#cat').options[0].disabled=true
+ $('#repeat').disabled=!!one
  $('#limit').hidden=!rep();$('#last').disabled=!rep()
  $('#checks').hidden=![2,3].includes(rep())
  $('#checks').innerHTML=[...days].map((d,i)=>'<button type="button" data-w="'+i+'" class="'+(week.includes(i)?'active':'')+'">'+d+'</button>').join('')
@@ -2216,7 +2229,6 @@ function sync(){
 function edit(id=-1,s=focus,t=900,series=false){
  editId=id;occ=s
  let a=items[id],one=a?.repeat&&!series
- regular=false
  $('#title').textContent=a?P('일정 수정'):P('일정 추가')
  $('#copy').hidden=$('#remove').hidden=!a;$('#remove').textContent=P('삭제')
  idx('scope',series?1:0);idx('cat',one&&a.cat===0?1:a?.cat??1)
@@ -2288,7 +2300,6 @@ root.addEventListener('click',e=>{
  if(d.cell)return edit(-1,d.cell)
  if(d.col)return edit(-1,d.col,Math.min(1430,Math.floor((e.clientY-b.getBoundingClientRect().top)/10)*10))
  if(d.w!=null){let n=+d.w;week=week.includes(n)?week.filter(j=>j!==n):[...week,n];return sync()}
- if(d.type==='1'){$('dialog').close();selectTab('school');return}
  if(d.day){focus=d.day;view=2}
  else if(d.view!=null)view=+d.view
  else if(b.id==='today')focus=today
