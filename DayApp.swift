@@ -1,4 +1,5 @@
 import AppKit
+import UserNotifications
 import SwiftUI
 import WebKit
 import WidgetKit
@@ -40,7 +41,7 @@ private extension NSScreen {
 }
 
 
-@main final class DayApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
+@main final class DayApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     static func main() {
         let app = NSApplication.shared
         let delegate = DayApp()
@@ -77,6 +78,10 @@ private extension NSScreen {
             let choice = language.runModal() == .alertSecondButtonReturn ? "en" : "ko"
             defaults.set(choice,forKey:"DayMacLanguage")
         }
+        UNUserNotificationCenter.current().delegate = self
+        refreshTimer = Timer.scheduledTimer(withTimeInterval:1800,repeats:true) { [weak self] _ in self?.refreshAlerts() }
+        NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(onClockChange(_:)),name:NSWorkspace.didWakeNotification,object:nil)
+        NotificationCenter.default.addObserver(self,selector:#selector(onClockChange(_:)),name:NSNotification.Name.NSSystemTimeZoneDidChange,object:nil)
         installMenus()
         if let b = status.button {
             b.target = self
@@ -144,10 +149,93 @@ private extension NSScreen {
         injectPreferences(web.configuration.userContentController)
         web.reload()
     }
+    private var alertWork: Task<Void,Never>?
+    private var refreshTimer: Timer?
+    private var notificationDenied = false
+
+    func applicationDidBecomeActive(_ notification:Notification) {
+        refreshAlerts()
+    }
+    @objc private func onClockChange(_ note:Notification) { refreshAlerts() }
+    private func refreshAlerts() {
+        guard loaded, readyToWrite else { return }
+        web.evaluateJavaScript("window.refreshReminders?.()",completionHandler:nil)
+    }
+
+    private func syncAlerts(_ payload:[String:Any]) {
+        guard readyToWrite, let enabled = payload["enabled"] as? Bool,
+              let rows = payload["alerts"] as? [[String:Any]] else { return }
+        let previous = alertWork
+        previous?.cancel()
+        alertWork = Task { @MainActor [weak self] in
+            await previous?.value
+            guard let self = self, !Task.isCancelled else { return }
+            let center = UNUserNotificationCenter.current()
+            let prefix = "daymac.schedule."
+            func report(_ state:String,_ count:Int = 0) {
+                guard !Task.isCancelled else { return }
+                self.web.evaluateJavaScript("window.notificationState?.('\(state)',\(count))",completionHandler:nil)
+            }
+            var status = await center.notificationSettings().authorizationStatus
+            if enabled && status == .notDetermined {
+                do {
+                    _ = try await center.requestAuthorization(options:[.alert,.sound])
+                    status = await center.notificationSettings().authorizationStatus
+                } catch {
+                    report("failed")
+                    return
+                }
+            }
+            guard !Task.isCancelled else { return }
+            self.notificationDenied = status == .denied
+            let pending = await center.pendingNotificationRequests().filter { $0.identifier.hasPrefix(prefix) }
+            guard !Task.isCancelled else { return }
+            if !enabled || status == .denied || status == .notDetermined {
+                center.removePendingNotificationRequests(withIdentifiers:pending.map { $0.identifier })
+                report(!enabled ? "off" : status == .denied ? "denied" : "unknown")
+                return
+            }
+            var requests:[String:UNNotificationRequest] = [:]
+            var duplicates:[Int:Int] = [:]
+            for row in rows.prefix(60) {
+                guard let fire = row["fire"] as? Double, fire > Date().timeIntervalSince1970,
+                      let title = row["title"] as? String, let body = row["body"] as? String else { continue }
+                let seconds = Int(fire)
+                let id = prefix + String(seconds) + "." + String(duplicates[seconds,default:0])
+                duplicates[seconds,default:0] += 1
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+                var cal = Calendar(identifier:.gregorian)
+                cal.timeZone = TimeZone(secondsFromGMT:0)!
+                var date = cal.dateComponents([.year,.month,.day,.hour,.minute,.second],from:Date(timeIntervalSince1970:fire))
+                date.timeZone = cal.timeZone
+                date.calendar = cal
+                let trigger = UNCalendarNotificationTrigger(dateMatching:date,repeats:false)
+                requests[id] = UNNotificationRequest(identifier:id,content:content,trigger:trigger)
+            }
+            let obsolete = pending.filter { requests[$0.identifier] == nil }.map { $0.identifier }
+            if !obsolete.isEmpty { center.removePendingNotificationRequests(withIdentifiers:obsolete) }
+            var failed = false
+            for request in requests.values.sorted(by:{ $0.identifier < $1.identifier }) {
+                guard !Task.isCancelled else { return }
+                if pending.contains(where:{ $0.identifier == request.identifier && $0.content.title == request.content.title && $0.content.body == request.content.body }) { continue }
+                do { try await center.add(request) } catch { failed = true }
+            }
+            report(failed ? "failed" : "ready",requests.count)
+        }
+    }
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification:UNNotification, withCompletionHandler completionHandler:@escaping (UNNotificationPresentationOptions)->Void) {
+        completionHandler([.banner,.list,.sound])
+    }
+
     func prepareEditor() {
         let config = WKWebViewConfiguration()
         let content = config.userContentController
         content.add(self,name:"dayStore")
+        content.add(self,name:"dayAlerts")
+        content.add(self,name:"dayPermission")
         content.add(self,name:"dayUpdates")
         content.add(self,name:"dayExport")
         config.websiteDataStore = .nonPersistent()
@@ -171,6 +259,7 @@ private extension NSScreen {
     }
     func webView(_ webView:WKWebView, didFinish navigation: WKNavigation!) {
         loaded = true
+        refreshAlerts()
         syncUpdateControls()
         navigate()
     }
@@ -189,6 +278,16 @@ private extension NSScreen {
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage) {
         guard message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.standardizedFileURL.path == Bundle.main.url(forResource:"Editor",withExtension:"html")?.standardizedFileURL.path else { return }
+        if message.name == "dayAlerts" {
+            if let payload = message.body as? [String:Any] { syncAlerts(payload) }
+            return
+        }
+        if message.name == "dayPermission" {
+            if notificationDenied, let url = URL(string:"x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+                NSWorkspace.shared.open(url)
+            } else { refreshAlerts() }
+            return
+        }
         if message.name == "dayExport" {
             guard let calendar = message.body as? String, calendar.hasPrefix("BEGIN:VCALENDAR") else { return }
             let picker = NSSavePanel()

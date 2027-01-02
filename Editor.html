@@ -394,6 +394,9 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 .dark #hours .restBand{color:#84e2c4}
 #hours .slot{z-index:1}
 #hours .slot.dragging{z-index:3}
+#quickLesson #qLead{background-color:var(--chip);color:inherit;width:100%;height:40px;border-radius:10px;border:1px solid var(--line);padding-left:12px}
+#permissionState{color:var(--muted);font-size:13px!important}
+#general #classLead,#general #eventLead{min-width:146px}
 </style>
 <main id="desktopDemo"><header><h1>DayMac</h1><nav><button id="openSettings">시간표</button><button id="theme">다크 모드</button><button id="compact">원만 표시</button><button id="pin">모서리 열기</button></nav></header>
 <div id="desk"><div class="bar"><div class="finder">Finder　파일　편집 <span class="optional">　보기　이동　윈도우</span></div><div class="notch">♪ <span>ıllı</span></div><div class="status"><button class="pill" id="pill" aria-label="일정 상세 정보" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><circle cx="12" cy="12" r="10" stroke="#514e56"/><circle id="ring" cx="12" cy="12" r="10" stroke="var(--accent)" pathLength="100" stroke-linecap="round" transform="rotate(-90 12 12)"/></g><text id="minutesLabel" x="12" y="15.7" text-anchor="middle">32</text></svg><b id="subject"></b><span id="left"></span></button><span class="optional">한　 83%</span><div class="battery"></div><time id="clock"></time></div></div>
@@ -438,7 +441,11 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <label>언어<select id="language"><option value="ko">한국어</option><option value="en">English</option></select></label>
 <label>다크 모드<input type="checkbox" id="night"></label>
 <label>시간표에서 빈 시간대 숨기기<input type="checkbox" id="hideEmpty"></label></section>
-<h3>메뉴 막대 및 모서리</h3><section>
+<h3>알림</h3><section>
+<label>수업 시작 전<select id="classLead"></select></label>
+<label>캘린더 일정 전<select id="eventLead"></select></label>
+<div class="updateLine"><span id="permissionState"></span><button id="permissionButton" hidden>알림 허용</button></div>
+</section><h3>메뉴 막대 및 모서리</h3><section>
 <label>메뉴 막대에 과목명 표시<input type="checkbox" id="showName"></label>
 <label>시간바 네온 효과<input type="checkbox" id="neon"></label><label>모서리 위젯<input type="checkbox" id="cornerOn" checked></label><label>표시 위치<select id="cornerPos"><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option></select></label></section>
 <h3>업데이트</h3><section id="updateOptions" hidden>
@@ -467,7 +474,7 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <label for="qName">과목</label><input id="qName" placeholder="과목 선택 또는 새 이름 입력" maxlength="24">
 <label>반복 요일</label><div class="qrow" id="quickDays"></div>
 <div class="qrow"><div><label for="qStart">시작</label><input id="qStart" type="time"></div><div><label for="qEnd">종료</label><input id="qEnd" type="text" placeholder="HH:MM"></div></div>
-<label for="qRoom">장소</label><input id="qRoom" placeholder="선택 사항"><div id="errQ"></div>
+<label for="qRoom">장소</label><input id="qRoom" placeholder="선택 사항"><label for="qLead">알림</label><select id="qLead"></select><div id="errQ"></div>
 <div class="actions"><button id="dropQ">삭제</button><button id="cancelQ">취소</button><button id="saveQ">저장</button></div></dialog>
 <template id="plannerTemplate"><style>
 *{box-sizing:border-box}:host{margin:0;color:#222938;background:#f6f7fa;font:14px -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;letter-spacing:-.3px}button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:9px;padding:9px 12px}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95);background-color:#e8edf6}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,select:focus{outline:2px solid #458bfa}aside{position:fixed;width:186px;height:100%;padding:20px 14px;background:#e9edf4;border-right:1px solid #dce1ea;display:flex;flex-direction:column;gap:4px}.dots{color:#ff625a;text-shadow:20px 0 #ffbe3e,40px 0 #27c943;font-size:16px;padding-left:8px}.brand,.row,aside button,header,section,footer{display:flex;align-items:center;gap:10px}.brand{font-weight:750;font-size:21px;margin:22px 8px 26px}.brand img{width:34px;border-radius:9px}aside button{padding:9px;text-align:left}svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.active,.primary,.primary:hover{background:#256fee;color:white}.active:hover{background:#256fee}aside small{margin:18px 10px 6px}small,.muted{font-size:12px;color:#778298}i{flex:1}main{margin-left:186px;padding:28px 30px;max-width:1550px}h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}header{margin-bottom:26px}section{margin:18px 0;flex-wrap:wrap}.group{display:flex;padding:3px;background:#e8ebf1;border-radius:11px}.group button{padding:7px 13px;font-size:13px;color:#717989}.group .on,.white{background:white;box-shadow:0 1px 4px #16243a15;color:#263149}.arrows{display:flex;gap:4px}.arrows button{padding:4px 10px;font-size:19px}.scroll{overflow:auto;border:1px solid #e1e5ec;border-radius:18px;background:white}.week{display:grid;grid-template-columns:repeat(7,minmax(106px,1fr));min-height:395px}.day{padding:6px 6px 12px;border-right:1px solid #edf0f5}.day:last-child{border:0}.selected{background:#f1f6ff;box-shadow:inset 0 3px #337ff4}.date{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;color:#738098;margin:5px 0 9px;padding:5px 0}.date b{font-size:17px;color:#252d40;padding:5px;border-radius:50%;width:32px}.day:first-child .date b{color:#e36168}.day:last-child .date b{color:#3684e8}.selected .date b{color:white!important;background:#2873ee}.item{display:block;text-align:left;width:100%;padding:10px 9px;margin-bottom:6px;background:var(--bg);color:var(--fg);border-radius:10px;position:relative}.item span{display:block;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;margin-top:5px}.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.event{background:#fff1da;color:#955413;box-shadow:inset 3px 0 #f5a33b}.add{width:100%;color:#8795ac;font-size:18px;padding:4px}.selected .add{color:#2873ee}.key{font-size:12px;color:#67758d;gap:16px;margin:12px 3px}.key b{display:inline-block;width:9px;height:9px;border-radius:3px;background:#89abed;margin-right:6px}.panel{background:white;border:1px solid #e2e6ef;padding:18px 20px;border-radius:16px;margin-top:16px}.link{color:#2668df}.line{padding:12px 0;border-bottom:1px solid #edf0f5;gap:14px;flex-wrap:wrap}.line:last-child{border:0}.line time{font-size:13px;font-variant-numeric:tabular-nums;color:#66738a;min-width:104px}.tag{padding:5px 9px;font-size:12px;border-radius:7px;color:#3566b3;background:#edf4ff}.tag.special{color:#a2590d;background:#fff0d5}.line .muted{font-size:13px}.line button{padding:6px 10px}.empty{color:#8791a4;padding:26px 0;text-align:center}.warn{color:#bd4b31;font-size:13px}.free{background:#eff8f5;color:#247967;margin-top:10px;padding:10px;border-radius:10px}dialog{border:none;border-radius:20px;width:432px;max-width:94vw;padding:24px;color:inherit;box-shadow:0 22px 80px #14284b36}dialog::backdrop{background:#14243c55;backdrop-filter:blur(4px)}label{display:block;font-size:13px;font-weight:600;flex:1;min-width:0}input,select{display:block;width:100%;margin-top:7px;background:#f2f4f8;font-size:15px;font-weight:400}form>.row,form>label{margin:16px 0}.red{color:#cb4949}footer{margin-top:20px}#checks{display:flex;gap:6px}#checks button{flex:1;padding:10px 0;background:#eef1f6}#checks .active{background:#256fee}.notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222c42;color:white;padding:12px 20px;border-radius:14px;box-shadow:0 8px 22px #0002}details{margin:18px 0;color:#778298;font-size:13px}summary{cursor:pointer}details p{line-height:1.8;margin-top:8px}[hidden]{display:none!important}
@@ -487,10 +494,11 @@ body.dark *{scrollbar-color:var(--scroll-thumb) transparent}
 <div class="row"><label>시작<input type="date" required id="date"></label><label>종료<input type="date" required id="until"></label></div>
 <div class="row" id="times"><label>시작 시각<input type="time" required id="start"></label><label>종료 시각<input type="time" required id="end"></label></div>
 <div id="lengths" class="row"><button type="button" data-min="30">30분</button><button type="button" data-min="60">1시간</button><button type="button" data-min="90">90분</button></div>
-<details id="extra"><summary>반복 · 장소 · 알림 · 메모</summary>
+<label>알림<select id="alarm"></select></label><small id="allHint" hidden>종일 일정은 오전 9시 기준</small>
+<details id="extra"><summary>반복 · 장소 · 메모</summary>
 <div class="row"><label>반복<select id="repeat"><option>안 함</option><option>매일</option><option>매주</option><option>격주</option><option>매월</option><option>매년</option></select></label><label id="limit">반복 종료일<input type="date" id="last"></label></div>
 <div id="checks"></div>
-<div class="row"><label>장소 또는 회의 링크<input id="place" maxlength="200" placeholder="선택 사항"></label><label>ICS 내보내기 알림<select id="alarm"><option>없음</option><option>시작 시각</option><option>10분 전</option><option>30분 전</option><option>1시간 전</option><option>하루 전</option></select></label></div>
+<div class="row"><label>장소 또는 회의 링크<input id="place" maxlength="200" placeholder="선택 사항"></label></div>
 <label>메모<textarea id="memo" rows="2" maxlength="1000"></textarea></label>
 </details><label id="scopeLabel">변경 범위<select id="scope"><option>이 일정만</option><option>반복 일정 전체</option></select></label><div id="warning" class="warn"></div>
 <footer><button type="button" class="red" id="remove">삭제</button><i></i><button type="button" id="cancel">취소</button><button class="primary" id="save">저장</button></footer></form></dialog><div class="notice" hidden></div>
@@ -552,6 +560,7 @@ form .allDay{width:112px;justify-self:start}
 <script>
 const english=window.dayLanguage==="en"
 const translations={
+ '알림':'Notifications','수업 시작 전':'Classes','캘린더 일정 전':'Calendar events',
  '캘린더':'Calendar',
  '확대 보기':'Zoom in','한눈에 보기':'Fit week',
  '바탕화면 위젯':'Desktop widget',
@@ -1085,6 +1094,8 @@ function quickEdit(index=-1,day=1,start=960,end=null){
  qi=index
  const row=events[index]
  qd=new Set([row?.[0]??day])
+ reminderOptions($('qLead'),row?.[7]??-2,'classLead')
+ if(english)$('qLead').previousElementSibling.textContent='Notification'
  $('quickTitle').textContent=row?(english?'Edit class':'수업 수정'):(english?'Add class':'수업 추가')
  $('qName').value=row?.[3]||'';$('qRoom').value=row?basePlace(row):''
  $('qStart').value=fmt(row?.[1]??start);$('qEnd').value=fmt(row?.[2]??end??Math.min(1440,start+(schoolData().days[day].duration||50),...events.filter(e=>e[0]===day&&e[1]>start).map(e=>e[1])))
@@ -1115,6 +1126,7 @@ $('saveQ').onclick=()=>{
  if(!name||!qd.size||!(b>=a+10))return $('errQ').textContent=(english?'Check the course, weekdays and minimum 10-minute duration.':'과목, 요일과 10분 이상의 시간을 확인해 주세요.')
  const c=catalog.find(c=>c[0]===name)||[name,room,5+catalog.length%7]
  const rows=[...qd].map(d=>[d,a,b,name,c[2],room])
+ if(+$('qLead').value!==-2)for(const row of rows){row[6]={};row[7]=+$('qLead').value}
  if(rows.some(row=>!valid(row,qi)))return $('errQ').textContent=(english?'Class overlap. Change the time or days.':'다른 수업과 겹칩니다. 요일 또는 시간을 바꿔 주세요.')
  if(!catalog.includes(c)){catalog.push(c);refreshCourses()}
  if(events[qi]?.[6]){
@@ -1188,7 +1200,7 @@ $('checkUpdates').onclick=()=>window.webkit.messageHandlers.dayUpdates.postMessa
 $('autoUpdates').onchange=()=>window.webkit.messageHandlers.dayUpdates.postMessage('toggle')
 $('hideEmpty').onchange=()=>{draw();save()}
 $('language').onchange=()=>{save();window.webkit?.messageHandlers.dayUpdates.postMessage($('language').value)}
-function prefs(){return {fitWeek,desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
+function prefs(){return {classLead:+$('classLead').value,eventLead:+$('eventLead').value,fitWeek,desktop,neon:$('neon').checked,language:$('language').value,hideEmpty:$('hideEmpty').checked,enabled:$('cornerOn').checked,corner:$('cornerPos').value,dark:document.body.classList.contains('dark'),compact:$('subject').hidden}}
 function corner(){
  const pos=$('cornerPos').value,enabled=$('cornerOn').checked
  desk.classList.toggle('west',pos.endsWith('l'));desk.classList.toggle('north',pos.startsWith('t'))
@@ -1303,8 +1315,91 @@ function setupDesktop(){
 
 let calendarCategories=saved?.calendarCategories??null
 let calendarEvents=saved?.calendarEvents??[]
+function reminderOptions(field,value,group){
+ const label=n=>n===-1?(english?'Off':'끔'):n===0?(english?'At start':'시작 시각'):n+(english?' min before':'분 전')
+ field.replaceChildren()
+ if(group)field.add(new Option((english?'Default · ':'기본값 · ')+label(+$(group).value),-2))
+ for(const n of [-1,0,5,10,15,20,30,45,60,90,120,1440])field.add(new Option(label(n),n))
+ ensureOption(field,value,label(value))
+ field.value=String(value)
+ enableNumber(field,0,1440,label)
+}
+function reminderDelay(a){
+ return a.notify==null||a.notify===-2?+$('eventLead').value:a.notify
+}
+function exportDelay(a){
+ if(a.notify==null&&a.alarm)return [0,0,10,30,60,1440][a.alarm]
+ return reminderDelay(a)
+}
+function setupReminders(){
+ for(const id of ['classLead','eventLead']){
+  reminderOptions($(id),saved?.prefs?.[id]??-1)
+  $(id).onchange=()=>save()
+ }
+ $('permissionButton').onclick=()=>window.webkit?.messageHandlers?.dayPermission?.postMessage('request')
+ window.notificationState=(state,count)=>{
+  const messages=english?{
+   denied:'Notifications disabled in System Settings',ready:count+' notifications scheduled',off:'Off',failed:'Could not schedule all notifications',unknown:'Permission required'
+  }:{denied:'시스템 설정에서 알림이 꺼져 있습니다',ready:count+'개 알림 예약됨',off:'꺼짐',failed:'일부 알림을 예약하지 못했습니다',unknown:'알림 권한 필요'}
+  $('permissionState').textContent=messages[state]
+  $('permissionButton').hidden=!['denied','unknown','failed'].includes(state)
+  $('permissionButton').textContent=state==='denied'?(english?'Open Settings':'설정 열기'):(english?'Allow notifications':'알림 허용')
+ }
+}
+function planAlerts(now=new Date()){
+ const alerts=[],classLead=+$('classLead').value
+ const first=iso(now),limit=60
+ function add(day,minute,lead,title,place,group,all=false){
+  const start=new Date(day+'T00:00:00')
+  start.setHours(Math.floor(minute/60),minute%60,0,0)
+  const fire=start.getTime()-lead*60000
+  if(!(fire>now.getTime()))return
+  const when=all?(english?'All day':'종일'):fmt(minute)
+  alerts.push({fire:fire/1000,title,body:[group,day.slice(5)+' '+when,place].filter(Boolean).join(' · ')})
+ }
+ const classes=events.filter(e=>(e[7]??classLead)>=0)
+ if(classes.length){
+  for(let i=0;i<=7*(limit+1)&&alerts.length<limit+classes.length;i++){
+   const d=new Date(now);d.setDate(d.getDate()+i)
+   const date=iso(d)
+   for(const e of classes){
+    if(e[0]!==d.getDay())continue
+    const special=e[6]?.[date]
+    add(date,e[1],e[7]??classLead,special?.name??e[3],special?.place??basePlace(e),english?'Class':'수업')
+   }
+  }
+ }
+ for(const event of calendarEvents){
+  if(alerts.length>limit*2){alerts.sort((a,b)=>a.fire-b.fire);alerts.length=limit}
+  const cutoff=alerts.length>=limit?alerts.map(a=>a.fire).sort((a,b)=>a-b)[limit-1]:Infinity
+  const lead=reminderDelay(event)
+  if(lead<0)continue
+  let day=event.date>first?event.date:first
+  if(!event.repeat&&event.date<first)continue
+  let count=0
+  for(let i=0;i<=(event.repeat?1600:0)&&count<limit;i++){
+   if(event.last&&day>event.last)break
+   if(window.matchesReminder(event,day)){
+    add(day,event.all?540:event.start,lead,event.name,event.place,english?'Calendar':'캘린더',event.all)
+    count++
+   }
+   if(!event.repeat)break
+   const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+1);day=iso(d)
+   if(d.getTime()/1000>cutoff+172800)break
+  }
+ }
+ return alerts.sort((a,b)=>a.fire-b.fire).slice(0,limit)
+}
+let reminderTimer
+window.refreshReminders=()=>{
+ clearTimeout(reminderTimer)
+ if(!window.webkit?.messageHandlers?.dayAlerts)return
+ const enabled=+$('classLead').value>=0||+$('eventLead').value>=0||events.some(e=>e[7]>=0&&e[7]!=null)||calendarEvents.some(a=>a.notify>=0&&a.notify!=null)
+ window.webkit.messageHandlers.dayAlerts.postMessage({enabled,alerts:enabled?planAlerts():[]})
+}
+
 function save(){
- try{const payload=JSON.stringify({editorVersion:2,breaks:breakRanges(),calendarCategories,calendarEvents,events,catalog,customColors:palette.slice(12).map(p=>p[4]),tints:palette.map(p=>p[4]),school:schoolData(),prefs:prefs(),places:basePlaces});if(native)bridge.postMessage(payload);else localStorage.setItem('day.editor.v2',payload)}catch{$('readout').textContent=tr('기기에 저장할 수 없습니다')}
+ try{const payload=JSON.stringify({editorVersion:2,breaks:breakRanges(),calendarCategories,calendarEvents,events,catalog,customColors:palette.slice(12).map(p=>p[4]),tints:palette.map(p=>p[4]),school:schoolData(),prefs:prefs(),places:basePlaces});if(native){bridge.postMessage(payload);clearTimeout(reminderTimer);reminderTimer=setTimeout(window.refreshReminders,250)}else localStorage.setItem('day.editor.v2',payload)}catch{$('readout').textContent=tr('기기에 저장할 수 없습니다')}
 }
 function choices(id,items,first){
  const select=$(id),val=select.value;select.replaceChildren()
@@ -2209,7 +2304,7 @@ function mountPlanner(){
  root.append(document.getElementById('plannerTemplate').content.cloneNode(true))
  const messages={
   "카테고리":"Category","카테고리 편집":"Edit categories","＋ 카테고리 추가":"Add category","완료":"Done",
-  "반복 · 장소 · 알림 · 메모":"Repeat · Location · Reminder · Notes","30분":"30 min","1시간":"1 hour","90분":"90 min",
+  "반복 · 장소 · 메모":"Repeat · Location · Notes","30분":"30 min","1시간":"1 hour","90분":"90 min",
   "일정·장소·메모 검색": "Search events",
   "오늘": "Today",
   "↓　일정 내보내기": "↓ Export",
@@ -2239,7 +2334,7 @@ function mountPlanner(){
   "반복 종료일": "Repeat until",
   "장소 또는 회의 링크": "Location or URL",
   "선택 사항": "Optional",
-  "ICS 내보내기 알림": "ICS reminder",
+  "알림":"Notification","종일 일정은 오전 9시 기준":"All-day events use 9 AM",
   "없음": "None",
   "10분 전": "10 minutes before",
   "30분 전": "30 minutes before",
@@ -2333,6 +2428,7 @@ function matches(a,s){
  if(s<a.date||a.last&&s>a.last||a.skip.includes(s))return false
  switch(a.repeat){case 0:return s===a.date;case 1:return true;case 2:case 3:return a.week.includes(dow(s))&&(a.repeat===2||gap(sun(s),sun(a.date))%14===0);case 4:return s.slice(8)===a.date.slice(8);case 5:return s.slice(5)===a.date.slice(5)}
 }
+window.matchesReminder=matches
 function list(s,raw=false){
  let out=[]
  items.forEach((a,id)=>{
@@ -2400,6 +2496,7 @@ function sync(){
  $('#limit').hidden=!rep();$('#last').disabled=!rep()
  $('#checks').hidden=![2,3].includes(rep())
  $('#checks').innerHTML=[...days].map((d,i)=>'<button type="button" data-w="'+i+'" class="'+(week.includes(i)?'active':'')+'">'+d+'</button>').join('')
+ $('#allHint').hidden=!$('#all').checked
  $('#lengths').hidden=$('#times').hidden=$('#all').checked;$('#start').disabled=$('#end').disabled=$('#all').checked
  validate()
 }
@@ -2412,13 +2509,13 @@ function edit(id=-1,s=focus,t=900,series=false){
  set('name',a?.name||'');set('place',a?.place||'');set('memo',a?.memo||'')
  set('date',series?a.date:s);set('until',shift(get('date'),a?gap(a.until,a.date):0))
  set('start',clock(a?.start??t));set('end',clock(a?.end??Math.min(1439,t+60)))
- $('#all').checked=a?.all||false;idx('alarm',a?.alarm||0);idx('repeat',one?0:a?.repeat||0)
+ $('#all').checked=a?.all||false;reminderOptions($('#alarm'),a?.notify??-2,'eventLead');idx('repeat',one?0:a?.repeat||0)
  week=a?.week?.length?[...a.week]:[dow(s)];set('last',one?'':a?.last||'')
- $('#extra').open=!!(a?.place||a?.memo||a?.alarm||rep())
+ $('#extra').open=!!(a?.place||a?.memo||rep())
  sync();if(!$('dialog').open)$('dialog').showModal()
  $('#name').focus()
 }
-function payload(){return {name:get('name').trim(),date:get('date'),until:get('until'),start:min(get('start')),end:min(get('end')),all:$('#all').checked,cat:$('#cat').selectedIndex,place:get('place'),memo:get('memo'),alarm:$('#alarm').selectedIndex,repeat:rep(),week:[...week],last:rep()?get('last'):'',skip:[]}}
+function payload(){return {name:get('name').trim(),date:get('date'),until:get('until'),start:min(get('start')),end:min(get('end')),all:$('#all').checked,cat:$('#cat').selectedIndex,place:get('place'),memo:get('memo'),notify:+get('alarm'),alarm:editId>=0&&+get('alarm')===-2?(items[editId].alarm||0):0,repeat:rep(),week:[...week],last:rep()?get('last'):'',skip:[]}}
 function validate(){
  const a=payload(),n=gap(a.until,a.date)
  $('#lengths').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.min===n*1440+a.end-a.start))
@@ -2457,7 +2554,7 @@ $('#scope').onchange=()=>{
  const draft=payload(),series=!!$('#scope').selectedIndex
  edit(editId,occ,series)
  for(const k of ['name','place','memo'])set(k,draft[k])
- set('start',clock(draft.start));set('end',clock(draft.end));$('#all').checked=draft.all;idx('alarm',draft.alarm);sync()
+ set('start',clock(draft.start));set('end',clock(draft.end));$('#all').checked=draft.all;reminderOptions($('#alarm'),draft.notify,'eventLead');sync()
 }
 $('#search').oninput=render
 $('#cats').onchange=e=>{show[+e.target.dataset.c]=e.target.checked;render()}
@@ -2472,7 +2569,10 @@ function exportFile(){
  lines.push('BEGIN:VEVENT','UID:event-'+i+'-'+compact(a.date)+'@daymac.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',dt('DTSTART',s,a.start),dt('DTEND',shift(s,gap(a.until,a.date)+Number(a.all)),a.end),'SUMMARY:'+clean(a.name),'LOCATION:'+clean(a.place),'DESCRIPTION:'+clean(a.memo))
  if(a.repeat)lines.push('RRULE:FREQ='+['','DAILY','WEEKLY','WEEKLY','MONTHLY','YEARLY'][a.repeat]+(a.repeat===3?';INTERVAL=2':'')+([2,3].includes(a.repeat)?';BYDAY='+a.week.map(j=>dw[j]).join(','):'')+(a.last?';UNTIL='+compact(a.last)+(a.all?'':'T235959'):''))
  a.skip.forEach(v=>lines.push(dt('EXDATE',v,a.start)))
- if(a.alarm)lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean(a.name),'TRIGGER:-PT'+[0,0,10,30,60,1440][a.alarm]+'M','END:VALARM')
+ if(exportDelay(a)>=0){
+  const delta=(a.all?540:0)-exportDelay(a)
+  lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean(a.name),'TRIGGER:'+(delta<0?'-':'')+'PT'+Math.abs(delta)+'M','END:VALARM')
+ }
  lines.push('END:VEVENT')
  })
  lines.push('END:VCALENDAR','')
@@ -2507,6 +2607,7 @@ root.addEventListener('click',e=>{
 render()
 
 }
+setupReminders()
 mountPlanner()
 setupDesktop()
 boot()
