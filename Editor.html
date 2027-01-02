@@ -1705,6 +1705,8 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 </div>
 <div class="box" id="base">
 <div class="row"><div class="label"><span data-icon="clock" class="chip"></span>첫 수업 시작</div><div class="flex clockPair"><select id="startHour"></select><b>:</b><select id="startMinute"></select></div></div>
+<div class="row"><div class="label"><span data-icon="clock" class="chip"></span>일과 종료</div><div class="flex clockPair"><button id="autoEnd" class="secondary">자동</button><select id="endHour"></select><b>:</b><select id="endMinute"></select></div></div>
+<div id="endNote" class="sub" style="padding:4px 12px 8px" hidden></div>
 <div class="row"><div class="label"><span data-icon="book" class="chip"></span>한 교시</div><div id="duration"></div></div>
 <div class="row"><div class="label"><span data-icon="cup" class="chip mint"></span>쉬는 시간</div><div id="rest"></div></div>
 </div>
@@ -1720,7 +1722,7 @@ select[aria-expanded=true]{outline:2px solid #579aff;outline-offset:1px}
 <div class="toast" hidden role="status" id="toast"></div>
 `
 if(english){
- const labels={"요일을 여러 개 선택하면 변경한 항목만 함께 적용됩니다.": "Edit multiple days together. Only changed fields are shared.", "요일 선택": "Days", "평일": "Weekdays", "주말": "Weekend", "전체": "All", "하루만": "One day", "교시 수": "Periods", "첫 수업 시작": "First class", "한 교시": "Class length", "쉬는 시간": "Break", "기본 과목": "Default course", "일정 미리보기 요일": "Preview day", "주간 시간표": "View week", "시간표에 적용": "Apply timetable", "모든 요일을 초기화할까요?": "Reset all days?", "모든 요일의 시간 설정과 기본 과목을 초기화합니다. 기존 시간표는 적용 전까지 유지됩니다.": "Reset times and default courses for all days. Your timetable stays unchanged until you apply.", "취소": "Cancel", "전체 초기화": "Reset all", "닫기": "Close", "돌아가기": "Back", "적용하기": "Apply"}
+ const labels={"일과 종료":"Day ends","자동":"Auto","요일을 여러 개 선택하면 변경한 항목만 함께 적용됩니다.": "Edit multiple days together. Only changed fields are shared.", "요일 선택": "Days", "평일": "Weekdays", "주말": "Weekend", "전체": "All", "하루만": "One day", "교시 수": "Periods", "첫 수업 시작": "First class", "한 교시": "Class length", "쉬는 시간": "Break", "기본 과목": "Default course", "일정 미리보기 요일": "Preview day", "주간 시간표": "View week", "시간표에 적용": "Apply timetable", "모든 요일을 초기화할까요?": "Reset all days?", "모든 요일의 시간 설정과 기본 과목을 초기화합니다. 기존 시간표는 적용 전까지 유지됩니다.": "Reset times and default courses for all days. Your timetable stays unchanged until you apply.", "취소": "Cancel", "전체 초기화": "Reset all", "닫기": "Close", "돌아가기": "Back", "적용하기": "Apply"}
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
  while(walker.nextNode()){
   const node=walker.currentNode,key=node.data.trim()
@@ -1734,7 +1736,7 @@ if(english){
 const icons={moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',cup:'M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2m4-2v2',meal:'M4 3v5q0 3 3 3t3-3V3M7 3v18M19 21V3q-5 4-5 11h5',clean:'M14 10l6-7M11 8l5 4-5 9H3q4-4 4-9ZM7 20l2-3',calendar:'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M3 10h18M8 3v4m8-4v4',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7'}
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 root.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=svg(e.dataset.icon))
-const initial=()=>[0,7,7,6,7,6,0].map(periods=>({periods,start:540,duration:50,rest:10,meal:true,mealAt:4,mealMin:50,clean:true,cleanAt:0,cleanMin:10,subject:''}))
+const initial=()=>[0,7,7,6,7,6,0].map(periods=>({periods,finish:null,start:540,duration:50,rest:10,meal:true,mealAt:4,mealMin:50,clean:true,cleanAt:0,cleanMin:10,subject:''}))
 
 let data=initial(),day=1,selected=new Set([1,2,3,4,5]),timeout
 const edited=new Set(),legacy=saved?.school
@@ -1822,7 +1824,7 @@ for(let i=0;i<7;i++){
  $('days').append(b)
 }
 $('dayTitle').onchange=e=>{day=+e.target.value;render();$('timeline').scrollTop=0}
-function schedule(d){
+function schedule(d,auto=false){
  const cfg=data[d]
  let t=cfg.start,rows=[],n=cfg.periods
  function add(type,min,name=types[type]){if(min)rows.push({type,min,name,start:t,end:t+=min})}
@@ -1832,11 +1834,56 @@ function schedule(d){
   for(const k of special)add(k,cfg[k+'Min'])
   if(i<n&&!special.length)add('pause',cfg.rest)
  }
+ if(n&&!auto&&cfg.finish!=null){
+  const last=rows.findLastIndex(r=>r.type==='lesson')
+  const delta=cfg.finish-t
+  if(rows[last].min+delta>=10){
+   rows[last].min+=delta
+   rows[last].end+=delta
+   for(const row of rows.slice(last+1)){row.start+=delta;row.end+=delta}
+  }
+ }
  return rows
 }
+function endTime(i){
+ return data[i].finish??schedule(i,true).at(-1)?.end??data[i].start
+}
+$('autoEnd').onclick=()=>set('finish',null)
+const endFields=['endHour','endMinute'].map((id,index)=>{
+ const field=$(id),max=index?59:24,part=t=>index?t%60:Math.floor(t/60)
+ field.setAttribute('aria-label',index?L('종료 분','End minute'):L('종료 시','End hour'))
+ for(let n=0;n<=max;n+=index?5:1)field.add(new Option(pad(n),n))
+ enableNumber(field,0,max,pad)
+ const value=i=>part(Math.min(1440,endTime(i)))
+ field.onchange=()=>{
+  for(const i of selected){
+   if(!data[i].periods)continue
+   const before=Math.min(1440,endTime(i))
+   data[i].finish=Math.min(1440,before+(+field.value-part(before))*(index?1:60))
+   edited.add(i)
+  }
+  render();persist()
+ }
+ return ()=>{
+  const active=[...selected].filter(i=>data[i].periods)
+  const n=value(active[0]??day)
+  ensureOption(field,n,pad(n))
+  const mixed=active.some(i=>value(i)!==n)
+  if(!field.querySelector('[disabled]')){
+   const opt=new Option('–','');opt.disabled=true;opt.hidden=true;field.prepend(opt)
+  }
+  field.disabled=!active.length||!!index&&active.every(i=>endTime(i)===1440)
+  field.value=mixed||!active.length?'':String(n)
+ }
+})
 function render(){
  const cfg=data[day],count=cfg.periods,week=data.map((_,i)=>schedule(i)),rows=week[day],end=rows.at(-1)?.end
- const invalid=week.flatMap((r,i)=>r.at(-1)?.end>1440?[names[i]]:[])
+ const invalid=week.flatMap((r,i)=>r.length&&(r.at(-1).end>1440||(data[i].finish!=null&&data[i].finish!==r.at(-1).end))?[names[i]]:[])
+ endFields.forEach(update=>update())
+ const manual=[...selected].some(i=>data[i].periods&&data[i].finish!=null)
+ $('autoEnd').disabled=!manual
+ $('endNote').hidden=!manual
+ $('endNote').textContent=L('종료 시각에 맞춰 마지막 교시 길이가 조정됩니다.','The last class adjusts to the end time.')
  clockFields.forEach(update=>update())
  $('subject').replaceChildren(new Option(L('교시 번호 사용','Period number'),''))
  for(const [name] of catalog)$('subject').add(new Option(name,name))
@@ -1858,7 +1905,7 @@ function render(){
  $('legend').innerHTML=Object.keys(types).filter(k=>rows.some(r=>r.type===k)).map(k=>'<span><i class="'+k+'"></i>'+types[k]+'</span>').join('')
  $('track').hidden=$('legend').hidden=!count
  $('timeline').innerHTML=count?rows.concat({type:'end',start:end,name:L('일과 종료','Day ends')}).map(r=>'<div class="entry '+r.type+'"><time>'+fmt(r.start)+'</time><strong>'+r.name+'</strong><small>'+(r.min?r.min+L('분',' min'):'')+'</small></div>').join(''):'<div class="empty">'+svg('calendar')+L('휴일입니다','Day off')+'</div>'
- $('total').innerHTML=svg('calendar')+(invalid.length?'<b class="bad">'+invalid.join('·')+L('요일 자정 초과',' past midnight')+'</b>':data.filter(c=>c.periods).length+L('일 수업 · 총 ',' days · ')+data.reduce((a,b)=>a+b.periods,0)+L('교시',' periods'))
+ $('total').innerHTML=svg('calendar')+(invalid.length?'<b class="bad">'+invalid.join('·')+L(' · 마지막 교시 최소 10분, 종료는 24:00까지',' · Last class ≥ 10 min, end by midnight')+'</b>':data.filter(c=>c.periods).length+L('일 수업 · 총 ',' days · ')+data.reduce((a,b)=>a+b.periods,0)+L('교시',' periods'))
  $('apply').disabled=!!invalid.length
 }
 $('weekdays').onclick=()=>selectDays([1,2,3,4,5],day)
@@ -1888,7 +1935,7 @@ function review(apply){
   for(const r of entries){
    const cell=document.createElement('span')
    cell.className=r.type
-   cell.innerHTML=r.name+'<small>'+fmt(r.start)+'</small>'
+   cell.innerHTML=r.name+'<small>'+fmt(r.start)+' – '+fmt(r.end)+'</small>'
    col.append(cell)
   }
   if(!entries.length)col.append(L('휴일','Off'))
@@ -1955,8 +2002,3 @@ $('cornerOn').checked=saved?.prefs?.enabled??true;$('cornerPos').value=saved?.pr
 if(native){document.body.classList.add('native');showSettings();save();window.openDayTab=selectTab}
 else requestAnimationFrame(frame)
 </script></html>
-
-
-
-
-
